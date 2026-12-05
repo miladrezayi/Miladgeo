@@ -5065,6 +5065,91 @@ jobs:
           grep -q 'm10CamOpenGallery' app/src/main/assets/index.html
           grep -q 'm10CamOpenCamera' app/src/main/assets/index.html
 
+      - name: Restore Menu 10 gallery and camera file picker
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_MENU10_RESTORE'
+          from pathlib import Path
+
+          assets = Path('app/src/main/assets')
+          names = ('index.html', 'index858.html', 'Index880.html', 'index843.html')
+          camera_start = 'window.m10CamOpenCamera=function(){'
+          gallery_start = 'window.m10CamOpenGallery=function(){'
+          live_start = 'window.m10CamStart=async function(){'
+
+          camera_fn = """window.m10CamOpenCamera=function(){
+            var f=el('m10CamCameraFile');
+            if(f){
+              try{f.value='';f.click();say('دوربین گوشی را باز کن و از کاغذ عکس بگیر؛ بعد از تأیید، اسکن خودکار شروع می‌شود.');return false;}
+              catch(e){say('بازکردن دوربین از مسیر انتخاب فایل ممکن نشد: '+(e.message||e));}
+            }
+            if(window.AndroidBridge&&typeof window.AndroidBridge.openMapReaderCamera==='function'){
+              try{window.AndroidBridge.openMapReaderCamera();return false;}
+              catch(e){say('بازکردن دوربین ناموفق بود: '+(e.message||e));}
+            }
+            say('ورودی دوربین در نقشه‌خوان پیدا نشد.');
+            return false;
+          };"""
+
+          gallery_fn = """window.m10CamOpenGallery=function(){
+            var f=el('m10CamFile');
+            if(f){
+              try{f.value='';f.click();say('یک عکس از گالری انتخاب کن؛ عکس بلافاصله اسکن می‌شود.');return false;}
+              catch(e){say('بازکردن گالری از مسیر انتخاب فایل ممکن نشد: '+(e.message||e));}
+            }
+            if(window.AndroidBridge&&typeof window.AndroidBridge.openMapReaderGallery==='function'){
+              try{window.AndroidBridge.openMapReaderGallery();return false;}
+              catch(e){say('بازکردن گالری ناموفق بود: '+(e.message||e));}
+            }
+            say('ورودی گالری در نقشه‌خوان پیدا نشد.');
+            return false;
+          };"""
+
+          updated = 0
+          for name in names:
+              p = assets / name
+              if not p.is_file():
+                  continue
+              src = p.read_text(encoding='utf-8')
+              c0 = src.find(camera_start)
+              c1 = src.find(gallery_start, c0 + len(camera_start)) if c0 >= 0 else -1
+              g1 = src.find(live_start, c1 + len(gallery_start)) if c1 >= 0 else -1
+              if min(c0, c1, g1) < 0:
+                  raise SystemExit(f'{name}: Menu 10 camera/gallery function boundaries were not found.')
+              src = src[:c0] + camera_fn + src[c1:g1] + gallery_fn + src[g1:]
+              if src.find("var f=el('m10CamCameraFile')") > src.find("window.AndroidBridge.openMapReaderCamera"):
+                  raise SystemExit(f'{name}: camera file chooser must run before the native fallback.')
+              if src.find("var f=el('m10CamFile')") > src.find("window.AndroidBridge.openMapReaderGallery"):
+                  raise SystemExit(f'{name}: gallery file chooser must run before the native fallback.')
+              if 'window.m10CamLoadFromNative=function(url,name)' not in src:
+                  raise SystemExit(f'{name}: native image handoff was unexpectedly removed.')
+              p.write_text(src, encoding='utf-8')
+              updated += 1
+
+          if updated == 0:
+              raise SystemExit('No Menu 10 main-page HTML asset received the file chooser repair.')
+
+          # Keep the Android version monotonic so this APK installs as an update.
+          gradle_path = Path('app/build.gradle')
+          gradle = gradle_path.read_text(encoding='utf-8')
+          if 'versionCode 338' not in gradle or "versionName '2.0.163'" not in gradle:
+              raise SystemExit('Unexpected base version; refusing an unsafe Menu 10 APK version bump.')
+          gradle = gradle.replace('versionCode 338', 'versionCode 339', 1)
+          gradle = gradle.replace("versionName '2.0.163'", "versionName '2.0.164'", 1)
+          gradle_path.write_text(gradle, encoding='utf-8')
+
+          print(f'Restored the proven Android WebView file chooser first for Menu 10 camera/gallery in {updated} HTML assets.')
+          print('Version bumped to 339 (2.0.164).')
+          PY_MENU10_RESTORE
+          grep -q 'versionCode 339' app/build.gradle
+          grep -q "versionName '2.0.164'" app/build.gradle
+          grep -q "var f=el('m10CamCameraFile')" app/src/main/assets/index.html
+          grep -q "var f=el('m10CamFile')" app/src/main/assets/index.html
+          grep -q 'window.m10CamLoadFromNative=function(url,name)' app/src/main/assets/index.html
+          grep -q 'onShowFileChooser' app/src/main/java/com/miladgeo/app/MainActivity.java
+          grep -q 'launchCameraForWebView' app/src/main/java/com/miladgeo/app/MainActivity.java
+
       - name: Build Release APK and AAB
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -5087,7 +5172,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MiladGeo-Indexxx178-APK
+          name: MiladGeo-Indexxx178-Menu10-Fixed-APK
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 7
