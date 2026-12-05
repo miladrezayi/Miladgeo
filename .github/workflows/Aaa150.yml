@@ -5118,9 +5118,13 @@ jobs:
               if min(c0, c1, g1) < 0:
                   raise SystemExit(f'{name}: Menu 10 camera/gallery function boundaries were not found.')
               src = src[:c0] + camera_fn + src[c1:g1] + gallery_fn + src[g1:]
-              if src.find("var f=el('m10CamCameraFile')") > src.find("window.AndroidBridge.openMapReaderCamera"):
+              camera_input_pos = camera_fn.find("var f=el('m10CamCameraFile')")
+              camera_fallback_pos = camera_fn.find("window.AndroidBridge.openMapReaderCamera")
+              if min(camera_input_pos, camera_fallback_pos) < 0 or camera_input_pos > camera_fallback_pos:
                   raise SystemExit(f'{name}: camera file chooser must run before the native fallback.')
-              if src.find("var f=el('m10CamFile')") > src.find("window.AndroidBridge.openMapReaderGallery"):
+              gallery_input_pos = gallery_fn.find("var f=el('m10CamFile')")
+              gallery_fallback_pos = gallery_fn.find("window.AndroidBridge.openMapReaderGallery")
+              if min(gallery_input_pos, gallery_fallback_pos) < 0 or gallery_input_pos > gallery_fallback_pos:
                   raise SystemExit(f'{name}: gallery file chooser must run before the native fallback.')
               if 'window.m10CamLoadFromNative=function(url,name)' not in src:
                   raise SystemExit(f'{name}: native image handoff was unexpectedly removed.')
@@ -5175,7 +5179,7 @@ jobs:
           name: MiladGeo-Indexxx178-Menu10-Fixed-APK
           path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
 
       - name: Upload Google Play AAB
         uses: actions/upload-artifact@v4
@@ -5183,5 +5187,5 @@ jobs:
           name: MiladGeo-Indexxx177-AAB
           path: app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
 # Menu 10 gallery/camera workflow syntax validation trigger
