@@ -1,4 +1,5 @@
 /* MiladGeo Menu 18: live aerial map + rotating compass rose. Injected by Aaa151 APK workflow. */
+/* v2: GPS follow, manual pan, satellite/hybrid tiles, WGS84 and UTM readout. */
 (function(){
 'use strict';
 var S={pos:null,center:null,zoom:17,layer:'satellite',follow:true,heading:null,watch:null,handler:null,drag:null};
