@@ -185,7 +185,14 @@ jobs:
               '',
               source
           )
-          if repaired:
+          # Restore three CP437 control-code escapes that were converted to
+          # literal blank lines inside SheetJS string tables in this source.
+          source, repaired_codepages = re.subn(
+              r'\\x1b(?:\r?\n){3}\\x1f',
+              r'\\x1b\\x1c\\x1d\\x1e\\x1f',
+              source
+          )
+          if repaired or repaired_codepages:
               source_path.write_text(source, encoding='utf-8')
           extractor = SheetJSScriptExtractor()
           extractor.feed(source)
