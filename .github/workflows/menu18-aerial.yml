@@ -1,4 +1,4 @@
-name: Apply Menu 18 Satellite Compass to Indexxx149 (activate)
+name: Apply Menu 18 Satellite Compass to Indexxx149 (token fix)
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-          token: \${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Patch Menu 18 in Indexxx149
         shell: bash
@@ -336,7 +336,7 @@ jobs:
 
       - name: Commit patched Indexxx149 source
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -351,7 +351,7 @@ jobs:
 
       - name: Trigger MiladGeo Indexxx149 APK build
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           curl --fail-with-body --silent --show-error \
