@@ -70,15 +70,22 @@ jobs:
           # CP1252 0x85 arrived as a raw newline between Unicode control chars 0x84 and 0x86.
           bad_85 = chr(0x84) + "\n" + chr(0x86)
           replacement_85 = r"\x84\x85\x86"
+          # The Windows-1252 ellipsis mapping (U+2026 -> byte 0x85) was
+          # also accidentally converted into a physical LF inside a JS string.
+          bad_cp = '"…":"' + "\n" + '"'
+          replacement_cp = '"…":"\\x85"'
           count = block.count(bad)
           count_85 = block.count(bad_85)
-          if count or count_85:
-              block = block.replace(bad, replacement).replace(bad_85, replacement_85)
+          count_cp = block.count(bad_cp)
+          if count or count_85 or count_cp:
+              block = block.replace(bad, replacement)
+              block = block.replace(bad_85, replacement_85)
+              block = block.replace(bad_cp, replacement_cp)
               source = source[:script_gt + 1] + block + source[script_end:]
               path.write_text(source, encoding="utf-8")
-          if bad in source or bad_85 in source:
+          if bad in source or bad_85 in source or bad_cp in source:
               raise SystemExit("Unescaped SheetJS control-character sequence remains")
-          print(f"SheetJS inline code repaired: {count} CP437 and {count_85} Windows-1252 sequence(s); source size {path.stat().st_size} bytes.")
+          print(f"SheetJS inline code repaired: {count} CP437, {count_85} CP1252-control, and {count_cp} CP1252-map sequence(s); source size {path.stat().st_size} bytes.")
           PY_FIX
       - name: Save updated Indexxx149 source
         run: |
