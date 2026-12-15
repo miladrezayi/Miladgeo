@@ -65,8 +65,8 @@ jobs:
           block = source[script_gt + 1:script_end]
           # Three raw line feeds were inserted between the CP437 0x1B and 0x1F
           # escape sequences. Raw line feeds make the JavaScript string invalid.
-          bad = r"\\x1b" + "\n\n\n" + r"\\x1f"
-          replacement = r"\\x1b\\x1c\\x1d\\x1e\\x1f"
+          bad = r"\x1b" + "\n\n\n" + r"\x1f"
+          replacement = r"\x1b\x1c\x1d\x1e\x1f"
           count = block.count(bad)
           if count:
               block = block.replace(bad, replacement)
