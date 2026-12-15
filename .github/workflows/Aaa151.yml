@@ -149,6 +149,7 @@ jobs:
           grep -q 'window.ensureMiladGeoXLSX=ensureMiladGeoXLSX' Indexxx149.html
           python3 - <<'PY_XLSX_CHECK'
           from pathlib import Path
+          import re
           from html.parser import HTMLParser
 
           class SheetJSScriptExtractor(HTMLParser):
