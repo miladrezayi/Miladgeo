@@ -6,6 +6,7 @@ on:
     paths:
       - 'Index880.html'
       - 'Indexxx149.html'
+      - 'm18-aerial-map.js'
       - 'icon.png'
       - 'Index885robot13.html'
       - 'Index885robot14.html'
@@ -219,6 +220,7 @@ jobs:
           set -euo pipefail
           # Validate the current Indexxx149 HTML source and custom app icon.
           test -s Indexxx149.html
+          test -s m18-aerial-map.js
           grep -q 'mgV11WelcomeOverlay' Indexxx149.html
           grep -q 'miladgeo_v11_first_install_welcome_seen' Indexxx149.html
           grep -q 'window.miladGeoOpenTutorialV11=open' Indexxx149.html
@@ -451,6 +453,26 @@ jobs:
           if not volume3d.is_file() or volume3d.stat().st_size == 0:
               raise SystemExit('Index3D51.html is required for Menu 8 Volume / Earthwork')
 
+          # Add the Menu 18 aerial compass module to the APK copy of Indexxx149.
+          aerial = Path('m18-aerial-map.js')
+          if not aerial.is_file() or aerial.stat().st_size < 8000:
+              raise SystemExit('Menu 18 aerial compass module is missing or incomplete')
+          aerial_js = aerial.read_text(encoding='utf-8', errors='strict')
+          for token in ('m18AerialMap', 'deviceorientationabsolute', 'World_Imagery', 'm18AerialUtm'):
+              if token not in aerial_js:
+                  raise SystemExit(f'Menu 18 aerial module is incomplete: {token}')
+          if 'id="m18-aerial-map-v1"' in src:
+              raise SystemExit('Menu 18 aerial compass patch already exists in the source')
+          body_matches = list(re.finditer(r'</body\\s*>', src, flags=re.I))
+          if not body_matches:
+              raise SystemExit('Closing BODY tag was not found for Menu 18 aerial patch')
+          body_match = body_matches[-1]
+          if not src[body_match.end():].strip().lower().startswith('</html>'):
+              raise SystemExit('Final BODY close is not followed by HTML close')
+          aerial_tag = '<script id="m18-aerial-map-v1">\\n' + aerial_js + '\\n</script>\\n'
+          src = src[:body_match.start()] + aerial_tag + src[body_match.start():]
+          if 'id="m18-aerial-map-v1"' not in src or 'id="m18AerialMap"' not in src:
+              raise SystemExit('Menu 18 aerial compass was not injected into the APK source')
           # Indexxx149.html is the authoritative source for this build.
           # Bundle the patched main index under the required legacy aliases; CI verifies these aliases match.
           Path('app/src/main/assets/index.html').write_text(src, encoding='utf-8')
