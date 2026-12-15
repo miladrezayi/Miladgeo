@@ -67,7 +67,8 @@ jobs:
           # escape sequences. Raw line feeds make the JavaScript string invalid.
           bad = r"\x1b" + "\n\n\n" + r"\x1f"
           replacement = r"\x1b\x1c\x1d\x1e\x1f"
-          bad_85 = r"\x84" + "\n" + r"\x86"
+          # CP1252 0x85 arrived as a raw newline between Unicode control chars 0x84 and 0x86.
+          bad_85 = chr(0x84) + "\n" + chr(0x86)
           replacement_85 = r"\x84\x85\x86"
           count = block.count(bad)
           count_85 = block.count(bad_85)
