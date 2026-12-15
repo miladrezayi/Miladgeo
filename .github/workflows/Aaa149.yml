@@ -67,14 +67,17 @@ jobs:
           # escape sequences. Raw line feeds make the JavaScript string invalid.
           bad = r"\x1b" + "\n\n\n" + r"\x1f"
           replacement = r"\x1b\x1c\x1d\x1e\x1f"
+          bad_85 = r"\x84" + "\n" + r"\x86"
+          replacement_85 = r"\x84\x85\x86"
           count = block.count(bad)
-          if count:
-              block = block.replace(bad, replacement)
+          count_85 = block.count(bad_85)
+          if count or count_85:
+              block = block.replace(bad, replacement).replace(bad_85, replacement_85)
               source = source[:script_gt + 1] + block + source[script_end:]
               path.write_text(source, encoding="utf-8")
-          if bad in source:
+          if bad in source or bad_85 in source:
               raise SystemExit("Unescaped SheetJS control-character sequence remains")
-          print(f"SheetJS inline code repaired: {count} sequence(s); source size {path.stat().st_size} bytes.")
+          print(f"SheetJS inline code repaired: {count} CP437 and {count_85} Windows-1252 sequence(s); source size {path.stat().st_size} bytes.")
           PY_FIX
       - name: Save updated Indexxx149 source
         run: |
