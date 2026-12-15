@@ -150,57 +150,25 @@ jobs:
           python3 - <<'PY_XLSX_CHECK'
           from pathlib import Path
           import re
-          from html.parser import HTMLParser
-
-          class SheetJSScriptExtractor(HTMLParser):
-              def __init__(self):
-                  super().__init__(convert_charrefs=False)
-                  self.in_script = False
-                  self.capture = False
-                  self.parts = []
-                  self.found = False
-              def handle_starttag(self, tag, attrs):
-                  if tag.lower() == 'script':
-                      self.in_script = True
-                      self.capture = False
-              def handle_data(self, data):
-                  if self.in_script:
-                      if not self.capture and data.lstrip().startswith('/* MiladGeo V28: inline SheetJS engine'):
-                          self.capture = True
-                          self.found = True
-                      if self.capture:
-                          self.parts.append(data)
-              def handle_endtag(self, tag):
-                  if tag.lower() == 'script' and self.in_script:
-                      self.in_script = False
-                      self.capture = False
 
           source_path = Path('Indexxx149.html')
           source = source_path.read_text(encoding='utf-8')
-          # Repair a newline-bearing annotation that was inserted inside
-          # SheetJS's single-quoted HTML template string. This fixes the
-          # actual app HTML before it is copied into Android assets.
-          source, repaired = re.subn(
-              r'<!-- MiladGeo Indexxx\d+: Android date-picker safe-area \+ assistant sleep setting -->\r?\n',
-              '',
-              source
+          # The old inline SheetJS code-page tables in Indexxx149 contain
+          # malformed string literals. Remove only that isolated script.
+          # The Android build bundles a valid offline xlsx.full.min.js and
+          # ensureMiladGeoXLSX loads it lazily from the local assets folder.
+          source, removed = re.subn(
+              r'<script\b[^>]*>\s*/\*\s*MiladGeo V28: inline SheetJS engine.*?</script\s*>',
+              '<!-- Legacy inline SheetJS removed; use bundled offline XLSX loader. -->',
+              source,
+              count=1,
+              flags=re.I | re.S
           )
-          # Restore three CP437 control-code escapes that were converted to
-          # literal blank lines inside SheetJS string tables in this source.
-          source, repaired_codepages = re.subn(
-              r'\\x1b(?:\r?\n){3}\\x1f',
-              r'\\x1b\\x1c\\x1d\\x1e\\x1f',
-              source
-          )
-          if repaired or repaired_codepages:
-              source_path.write_text(source, encoding='utf-8')
-          extractor = SheetJSScriptExtractor()
-          extractor.feed(source)
-          extractor.close()
-          if not extractor.found or not extractor.parts:
-              raise SystemExit('Inline SheetJS engine block was not found')
-          engine = ''.join(extractor.parts)
-          Path('/tmp/miladgeo-sheetjs-engine.js').write_text(engine, encoding='utf-8')
+          if removed != 1:
+              raise SystemExit('Legacy inline SheetJS block was not found or was ambiguous')
+          if 'function ensureMiladGeoXLSX' not in source or "'./xlsx.full.min.js'" not in source:
+              raise SystemExit('Bundled offline XLSX fallback is not available in Indexxx149.html')
+          source_path.write_text(source, encoding='utf-8')
           PY_XLSX_CHECK
           node --check /tmp/miladgeo-sheetjs-engine.js
 
