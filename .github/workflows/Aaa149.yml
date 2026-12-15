@@ -43,6 +43,39 @@ jobs:
           set -euo pipefail
           python3 .github/scripts/menu18_aerial_compass.py
 
+      - name: Repair inline SheetJS control-character escapes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_FIX'
+          from pathlib import Path
+
+          path = Path("Indexxx149.html")
+          source = path.read_text(encoding="utf-8")
+          marker = "/* MiladGeo V28: inline SheetJS engine"
+          marker_at = source.find(marker)
+          if marker_at < 0:
+              raise SystemExit("Inline SheetJS engine marker was not found in Indexxx149.html")
+          script_open = source.rfind("<script", 0, marker_at)
+          script_gt = source.find(">", script_open)
+          script_end = source.find("</script>", script_gt)
+          if script_open < 0 or script_gt < 0 or script_end < 0:
+              raise SystemExit("Could not isolate the inline SheetJS script block")
+
+          block = source[script_gt + 1:script_end]
+          # Three raw line feeds were inserted between the CP437 0x1B and 0x1F
+          # escape sequences. Raw line feeds make the JavaScript string invalid.
+          bad = r"\\x1b" + "\n\n\n" + r"\\x1f"
+          replacement = r"\\x1b\\x1c\\x1d\\x1e\\x1f"
+          count = block.count(bad)
+          if count:
+              block = block.replace(bad, replacement)
+              source = source[:script_gt + 1] + block + source[script_end:]
+              path.write_text(source, encoding="utf-8")
+          if bad in source:
+              raise SystemExit("Unescaped SheetJS control-character sequence remains")
+          print(f"SheetJS inline code repaired: {count} sequence(s); source size {path.stat().st_size} bytes.")
+          PY_FIX
       - name: Save updated Indexxx149 source
         run: |
           set -euo pipefail
