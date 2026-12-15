@@ -1,0 +1,363 @@
+name: Apply Menu 18 Satellite Compass to Indexxx149
+
+on:
+  push:
+    paths:
+      - '.github/workflows/menu18-aerial.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  patch-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout MiladGeo
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: \${{ secrets.GITHUB_TOKEN }}
+
+      - name: Patch Menu 18 in Indexxx149
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_PATCH'
+          from pathlib import Path
+
+          path = Path("Indexxx149.html")
+          source = path.read_text(encoding="utf-8")
+          marker = "M18_AERIAL_COMPASS_BUILD_1"
+          if marker in source:
+              print("Menu 18 aerial compass is already present.")
+              raise SystemExit(0)
+
+          status_anchor = '<div class="m18-status" id="m18Status">برای شروع، دکمه «شروع قطب‌نما» را بزنید.</div>'
+          if source.count(status_anchor) != 1:
+              raise SystemExit("Cannot locate the exact live compass status anchor; source left unchanged.")
+
+          markup = r"""
+          <div class="m18-aerial-launch">
+            <div class="m18-aerial-launch-copy">
+              <strong>🛰️ موقعیت روی تصویر هوایی</strong>
+              <small>نمای ماهواره‌ای زنده همراه با قطب‌نمای سنسوری و مختصات GPS</small>
+            </div>
+            <button class="m18-tool primary" id="m18AerialToggle" type="button" aria-expanded="false">🛰️ نمایش تصویر هوایی موقعیت</button>
+          </div>
+          <div class="m18-aerial-panel" id="m18AerialPanel" hidden>
+            <div class="m18-aerial-topbar">
+              <div class="m18-aerial-topline"><b>نمای زنده موقعیت</b><span id="m18AerialGpsBadge" class="m18-aerial-badge">GPS خاموش</span></div>
+              <div class="m18-aerial-readouts">
+                <div><small>HEADING</small><strong id="m18AerialHeading">—°</strong><em id="m18AerialDirection">—</em></div>
+                <div><small>LATITUDE</small><strong id="m18AerialLat">—</strong></div>
+                <div><small>LONGITUDE</small><strong id="m18AerialLon">—</strong></div>
+              </div>
+            </div>
+            <div class="m18-aerial-map" id="m18AerialMap" aria-label="نقشه ماهواره‌ای موقعیت فعلی">
+              <div class="m18-aerial-tiles" id="m18AerialTiles"></div>
+              <div class="m18-aerial-label-tiles" id="m18AerialLabelTiles"></div>
+              <div class="m18-aerial-center-overlay">
+                <div class="m18-aerial-ring" id="m18AerialRing"><div id="m18AerialDegreeLabels"></div></div>
+                <div class="m18-aerial-bearing-tip" aria-hidden="true"></div>
+                <div class="m18-aerial-location-marker" id="m18AerialMarker"><span></span></div>
+              </div>
+              <div class="m18-aerial-crosshair" aria-hidden="true"></div>
+              <div class="m18-aerial-attribution">تصویر ماهواره‌ای © Esri, Maxar, Earthstar Geographics</div>
+            </div>
+            <div class="m18-aerial-controls">
+              <button class="m18-aerial-control" id="m18AerialZoomIn" type="button" aria-label="بزرگ‌نمایی">＋</button>
+              <button class="m18-aerial-control" id="m18AerialZoomOut" type="button" aria-label="کوچک‌نمایی">−</button>
+              <button class="m18-aerial-control m18-aerial-control-wide" id="m18AerialCenter" type="button">◎ مرکز موقعیت</button>
+              <button class="m18-aerial-control m18-aerial-control-wide" id="m18AerialLabels" type="button" aria-pressed="true">نام خیابان‌ها: روشن</button>
+            </div>
+            <div class="m18-aerial-footer">
+              <span id="m18AerialAccuracy">دقت GPS: —</span>
+              <span id="m18AerialZoomLabel">ZOOM 18</span>
+            </div>
+            <button class="m18-tool primary m18-aerial-gps-button" id="m18AerialGps" type="button">📍 شروع دریافت موقعیت GPS</button>
+            <div class="m18-status m18-aerial-status" id="m18AerialStatus">برای نمایش تصویر هوایی، دریافت موقعیت GPS را شروع کنید. نقشه با لمس و کشیدن قابل جابه‌جایی است.</div>
+          </div>
+          """
+          source = source.replace(status_anchor, status_anchor + "\n" + markup, 1)
+
+          style_anchor = '<style id="m18flash-magnify-style">'
+          if source.count(style_anchor) != 1:
+              raise SystemExit("Cannot locate Menu 18 style anchor; source left unchanged.")
+          styles = r"""<style id="m18-aerial-compass-style">
+          /* M18_AERIAL_COMPASS_BUILD_1 */
+          #m18AerialPanel[hidden]{display:none!important}
+          .m18-aerial-launch{margin-top:11px;padding:10px;border:1px solid #879786;border-radius:13px;background:linear-gradient(145deg,#edf4e9,#d4e0d1);box-shadow:inset 0 1px #fff,0 3px 8px rgba(20,35,20,.12);display:grid;gap:8px}
+          .m18-aerial-launch-copy{display:flex;flex-direction:column;gap:3px;text-align:right;direction:rtl}
+          .m18-aerial-launch-copy strong{font-size:14px;color:#213b29}.m18-aerial-launch-copy small{font-size:10px;color:#596a58;line-height:1.6}
+          .m18-aerial-panel{display:block;margin-top:9px;padding:9px;border:2px solid #526454;border-radius:14px;background:linear-gradient(145deg,#edf3e9,#d9e3d6);box-shadow:inset 0 1px #fff,0 4px 10px rgba(16,28,16,.18)}
+          .m18-aerial-topbar{direction:rtl}.m18-aerial-topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#233626;font-size:13px}
+          .m18-aerial-badge{border-radius:20px;padding:4px 9px;background:#4b594c;color:#fff;font-size:9px;font-weight:900}.m18-aerial-badge.live{background:#20713c}
+          .m18-aerial-readouts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px}
+          .m18-aerial-readouts>div{min-width:0;padding:7px 3px;border-radius:8px;background:#1b271d;border:1px solid #617361;text-align:center;color:#e8f0e5}
+          .m18-aerial-readouts small{display:block;font:800 8px Arial,sans-serif;letter-spacing:.5px;color:#b8cdb5}
+          .m18-aerial-readouts strong{display:block;direction:ltr;unicode-bidi:isolate;font:900 clamp(12px,3.8vw,17px) Arial,sans-serif;color:#b8f5a8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+          .m18-aerial-readouts em{display:block;font:800 9px Tahoma,sans-serif;color:#f0f3e8;font-style:normal;margin-top:2px}
+          .m18-aerial-map{position:relative;width:100%;height:clamp(330px,62vh,470px);min-height:330px;overflow:hidden;border:2px solid #344538;border-radius:12px;background:#69796a;touch-action:none;user-select:none;-webkit-user-select:none;isolation:isolate}
+          .m18-aerial-tiles,.m18-aerial-label-tiles{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+          .m18-aerial-tiles img,.m18-aerial-label-tiles img{position:absolute;width:256px;height:256px;max-width:none;border:0;display:block;pointer-events:none}
+          .m18-aerial-label-tiles{z-index:2;opacity:.94}
+          .m18-aerial-center-overlay{position:absolute;inset:0;z-index:5;pointer-events:none;display:flex;align-items:center;justify-content:center}
+          .m18-aerial-ring{position:relative;width:min(82%,310px);aspect-ratio:1;border:2px solid rgba(255,255,255,.8);border-radius:50%;background:radial-gradient(circle,rgba(8,18,12,.06) 0 59%,rgba(11,20,13,.1) 60% 61%,transparent 62%);box-shadow:0 0 0 2px rgba(9,20,12,.33),0 2px 12px rgba(0,0,0,.25);transition:transform .12s linear}
+          .m18-aerial-ring:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.98) 0deg 1deg,transparent 1deg 5deg);-webkit-mask:radial-gradient(circle,transparent 0 70%,#000 71% 100%);mask:radial-gradient(circle,transparent 0 70%,#000 71% 100%)}
+          .m18-aerial-ring:after{content:"";position:absolute;inset:8%;border:1px solid rgba(255,255,255,.55);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+          .m18-aerial-deg-label{position:absolute;z-index:2;transform:translate(-50%,-50%);font:900 11px Arial,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 4px #000;white-space:nowrap}
+          .m18-aerial-deg-label.cardinal{font-size:18px;color:#fff;font-weight:1000}
+          .m18-aerial-deg-label.north{color:#ff4538;font-size:21px}
+          .m18-aerial-bearing-tip{position:absolute;z-index:7;top:calc(50% - min(41%,155px) - 7px);left:50%;transform:translateX(-50%);width:0;height:0;border-left:11px solid transparent;border-right:11px solid transparent;border-bottom:19px solid #101710;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
+          .m18-aerial-location-marker{position:absolute;z-index:8;left:50%;top:50%;width:26px;height:26px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center}
+          .m18-aerial-location-marker span{width:12px;height:12px;border-radius:50%;background:#20a4ff;border:3px solid #fff;box-shadow:0 0 0 5px rgba(24,158,255,.24),0 1px 5px #000}
+          .m18-aerial-crosshair{position:absolute;z-index:4;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%);border:1px solid rgba(255,255,255,.85);border-radius:50%;pointer-events:none;opacity:.75}
+          .m18-aerial-crosshair:before,.m18-aerial-crosshair:after{content:"";position:absolute;background:rgba(255,255,255,.9);box-shadow:0 0 2px #000}
+          .m18-aerial-crosshair:before{width:1px;height:34px;left:9px;top:-7px}.m18-aerial-crosshair:after{height:1px;width:34px;top:9px;left:-7px}
+          .m18-aerial-attribution{position:absolute;z-index:9;left:4px;bottom:4px;padding:2px 5px;border-radius:4px;background:rgba(0,0,0,.58);color:#fff;font:8px Arial,sans-serif;direction:ltr;pointer-events:none}
+          .m18-aerial-controls{display:grid;grid-template-columns:42px 42px 1fr 1fr;gap:6px;margin-top:8px}
+          .m18-aerial-control{min-width:0;min-height:36px;border:1px solid #738272;border-radius:8px;background:linear-gradient(#f7faf4,#d4dfd1);color:#243327;font:900 13px Tahoma,sans-serif;box-shadow:0 2px 4px #0002}
+          .m18-aerial-control-wide{font:800 10px Tahoma,sans-serif}
+          .m18-aerial-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;padding:0 2px;color:#4f604d;font:800 9px Tahoma,sans-serif;direction:rtl}
+          .m18-aerial-gps-button{margin-top:8px}
+          .m18-aerial-status{font-size:10px;line-height:1.75;min-height:24px}
+          @media(max-width:360px){.m18-aerial-controls{grid-template-columns:38px 38px 1fr 1fr;gap:4px}.m18-aerial-control{font-size:9px}.m18-aerial-readouts strong{font-size:11px}.m18-aerial-ring{width:84%}}
+          </style>
+          """
+          source = source.replace(style_anchor, styles + "\n" + style_anchor, 1)
+
+          heading_anchor = "if(dial&&!m18Locked)dial.style.transform='rotate('+(-deg)+'deg)';updateDelta()}"
+          if source.count(heading_anchor) != 1:
+              raise SystemExit("Cannot locate compass heading update hook; source left unchanged.")
+          source = source.replace(heading_anchor, "if(dial&&!m18Locked)dial.style.transform='rotate('+(-deg)+'deg)';if(typeof window.m18AerialHeadingUpdate==='function')window.m18AerialHeadingUpdate(deg);updateDelta()}", 1)
+
+          init_anchor = "loadRecords();updateDelta();var zr=q18('m18ZoomRange');if(zr&&!zr.dataset.bound){zr.dataset.bound='1';zr.addEventListener('input',m18ApplyZoom18);}};"
+          if source.count(init_anchor) != 1:
+              raise SystemExit("Cannot locate Menu 18 init hook; source left unchanged.")
+          source = source.replace(init_anchor, "loadRecords();updateDelta();var zr=q18('m18ZoomRange');if(zr&&!zr.dataset.bound){zr.dataset.bound='1';zr.addEventListener('input',m18ApplyZoom18);}if(window.m18AerialOnMenuShow)window.m18AerialOnMenuShow();};", 1)
+
+          stop_anchor = "window.m18Stop=function(){if(!document.getElementById('menu18')||!document.getElementById('menu18').classList.contains('active')){stop18();m18StopMetal();}};"
+          if source.count(stop_anchor) != 1:
+              raise SystemExit("Cannot locate Menu 18 stop hook; source left unchanged.")
+          source = source.replace(stop_anchor, "window.m18Stop=function(){if(!document.getElementById('menu18')||!document.getElementById('menu18').classList.contains('active')){stop18();m18StopMetal();if(window.m18AerialStopWatch)window.m18AerialStopWatch();}};", 1)
+
+          runtime = r"""<script id="m18-aerial-compass-runtime">
+          (function(){
+          'use strict';
+          var map=null,tiles=null,labelTiles=null,ring=null,labelsBox=null,marker=null;
+          var panel=null,toggleBtn=null,gpsBtn=null,statusBox=null,badge=null;
+          var watchId=null,zoom=18,center=null,lastFix=null,follow=true,labelsOn=true,drag=null,headingNow=null;
+          var TILE=256,MIN_ZOOM=4,MAX_ZOOM=19;
+          function by(id){return document.getElementById(id);}
+          function say(message){if(statusBox)statusBox.textContent=message;}
+          function norm(deg){return ((Number(deg)%360)+360)%360;}
+          function clampLat(lat){return Math.max(-85.05112878,Math.min(85.05112878,lat));}
+          function wrapLng(lng){return ((lng+180)%360+360)%360-180;}
+          function world(lat,lng,z){
+           var n=Math.pow(2,z),la=clampLat(lat),rad=la*Math.PI/180;
+           return {x:(lng+180)/360*n*TILE,y:(1-Math.log(Math.tan(rad)+1/Math.cos(rad))/Math.PI)/2*n*TILE};
+          }
+          function fromWorld(x,y,z){
+           var n=Math.pow(2,z)*TILE,merc=1-2*y/n;
+           return {lat:clampLat(180/Math.PI*Math.atan(Math.sinh(Math.PI*merc))),lng:wrapLng(x/n*360-180)};
+          }
+          function tileImage(src,left,top,zIndex){
+           var im=document.createElement('img');im.alt='';im.draggable=false;im.decoding='async';im.loading='lazy';
+           im.style.left=left+'px';im.style.top=top+'px';im.style.zIndex=String(zIndex||0);
+           im.src=src;return im;
+          }
+          function renderTiles(){
+           if(!map||!tiles||!center)return;
+           var rect=map.getBoundingClientRect(),w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));
+           var c=world(center.lat,center.lng,zoom),minX=Math.floor((c.x-w/2)/TILE)-1,maxX=Math.floor((c.x+w/2)/TILE)+1;
+           var minY=Math.floor((c.y-h/2)/TILE)-1,maxY=Math.floor((c.y+h/2)/TILE)+1,n=Math.pow(2,zoom);
+           var base=document.createDocumentFragment(),overlay=document.createDocumentFragment();
+           for(var ty=minY;ty<=maxY;ty++){
+            if(ty<0||ty>=n)continue;
+            for(var tx=minX;tx<=maxX;tx++){
+             var wrapped=((tx%n)+n)%n,left=tx*TILE-c.x+w/2,top=ty*TILE-c.y+h/2;
+             var src='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+zoom+'/'+ty+'/'+wrapped;
+             base.appendChild(tileImage(src,left,top,0));
+             if(labelsOn){
+              var ref='https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/'+zoom+'/'+ty+'/'+wrapped;
+              overlay.appendChild(tileImage(ref,left,top,1));
+             }
+            }
+           }
+           tiles.replaceChildren(base);
+           if(labelTiles)labelTiles.replaceChildren(overlay);
+           if(by('m18AerialZoomLabel'))by('m18AerialZoomLabel').textContent='ZOOM '+zoom;
+           updateMarker();
+          }
+          function updateMarker(){
+           if(!map||!marker||!lastFix||!center)return;
+           var r=map.getBoundingClientRect(),p=world(lastFix.lat,lastFix.lng,zoom),c=world(center.lat,center.lng,zoom);
+           marker.style.left=(r.width/2+p.x-c.x)+'px';marker.style.top=(r.height/2+p.y-c.y)+'px';
+          }
+          function renderDegreeLabels(){
+           if(!labelsBox||labelsBox.dataset.ready==='1')return;
+           labelsBox.dataset.ready='1';
+           for(var d=0;d<360;d+=30){
+            var el=document.createElement('span'),rad=d*Math.PI/180;el.className='m18-aerial-deg-label';
+            if(d===0){el.textContent='N';el.classList.add('cardinal','north');}
+            else if(d===90){el.textContent='E';el.classList.add('cardinal');}
+            else if(d===180){el.textContent='S';el.classList.add('cardinal');}
+            else if(d===270){el.textContent='W';el.classList.add('cardinal');}
+            else el.textContent=String(d).padStart(3,'0')+'°';
+            el.style.left=(50+40*Math.sin(rad))+'%';el.style.top=(50-40*Math.cos(rad))+'%';labelsBox.appendChild(el);
+           }
+          }
+          function setHeading(deg){
+           if(!Number.isFinite(Number(deg)))return;
+           headingNow=norm(deg);
+           var h=by('m18AerialHeading'),dir=by('m18AerialDirection');
+           if(h)h.textContent=headingNow.toFixed(1)+'°';
+           if(dir){var names=['N','NE','E','SE','S','SW','W','NW'];dir.textContent=names[Math.round(headingNow/45)%8];}
+           if(ring)ring.style.transform='rotate('+(-headingNow)+'deg)';
+          }
+          function setGpsLive(on){
+           if(badge){badge.textContent=on?'GPS فعال':'GPS خاموش';badge.classList.toggle('live',!!on);}
+           if(gpsBtn)gpsBtn.textContent=on?'■ توقف دریافت GPS':'📍 شروع دریافت موقعیت GPS';
+          }
+          function updateFix(pos){
+           var c=pos.coords,lat=Number(c.latitude),lng=Number(c.longitude),accuracy=Number(c.accuracy);
+           if(!Number.isFinite(lat)||!Number.isFinite(lng))return;
+           var previous=lastFix;lastFix={lat:lat,lng:lng,accuracy:accuracy};
+           if(by('m18AerialLat'))by('m18AerialLat').textContent=lat.toFixed(6);
+           if(by('m18AerialLon'))by('m18AerialLon').textContent=lng.toFixed(6);
+           if(by('m18AerialAccuracy'))by('m18AerialAccuracy').textContent='دقت GPS: '+(Number.isFinite(accuracy)?'±'+Math.round(accuracy)+' m':'نامشخص');
+           if(!center||follow){
+            var shouldRender=!center;
+            if(center&&previous){var p1=world(center.lat,center.lng,zoom),p2=world(lat,lng,zoom);shouldRender=Math.hypot(p2.x-p1.x,p2.y-p1.y)>18;}
+            center={lat:lat,lng:lng};if(shouldRender)renderTiles();else updateMarker();
+           }else updateMarker();
+           setGpsLive(true);
+           say('موقعیت دریافت شد · '+(Number.isFinite(accuracy)?'دقت حدود '+Math.round(accuracy)+' متر':'دقت نامشخص')+' · نقشه ماهواره‌ای به‌روز است.');
+          }
+          function gpsError(err){
+           setGpsLive(false);var msg='دریافت موقعیت GPS ناموفق بود.';
+           if(err&&err.code===1)msg='اجازه دسترسی به موقعیت داده نشد؛ مجوز Location را برای MiladGeo فعال کنید.';
+           else if(err&&err.code===2)msg='موقعیت‌یابی در دسترس نیست؛ GPS و اینترنت گوشی را بررسی کنید.';
+           else if(err&&err.code===3)msg='پاسخ GPS دیر رسید؛ دوباره تلاش کنید.';
+           say(msg);
+          }
+          function startWatch(){
+           if(watchId!==null)return;
+           if(!navigator.geolocation){say('مرورگر یا WebView این دستگاه از موقعیت‌یابی پشتیبانی نمی‌کند.');return;}
+           if(gpsBtn)gpsBtn.textContent='در حال درخواست موقعیت…';
+           say('در حال دریافت موقعیت دقیق GPS؛ اجازه دسترسی را تأیید کنید.');
+           try{watchId=navigator.geolocation.watchPosition(updateFix,gpsError,{enableHighAccuracy:true,maximumAge:1000,timeout:20000});setGpsLive(true);}
+           catch(e){watchId=null;gpsError(null);}
+          }
+          function stopWatch(){
+           if(watchId!==null&&navigator.geolocation){try{navigator.geolocation.clearWatch(watchId);}catch(e){}}
+           watchId=null;setGpsLive(false);
+           if(panel&&!panel.hidden)say('دریافت GPS متوقف شد؛ آخرین موقعیت روی نقشه باقی می‌ماند.');
+          }
+          function openPanel(){
+           if(!panel)return;var open=panel.hidden;panel.hidden=!open;
+           if(toggleBtn){toggleBtn.setAttribute('aria-expanded',open?'true':'false');toggleBtn.textContent=open?'✕ بستن تصویر هوایی':'🛰️ نمایش تصویر هوایی موقعیت';}
+           if(open){if(!center&&lastFix)center={lat:lastFix.lat,lng:lastFix.lng};if(center)renderTiles();startWatch();}
+           else stopWatch();
+          }
+          function centerOnFix(){
+           if(!lastFix){say('هنوز موقعیت GPS دریافت نشده است. ابتدا GPS را شروع کنید.');return;}
+           center={lat:lastFix.lat,lng:lastFix.lng};follow=true;renderTiles();say('نقشه روی آخرین موقعیت GPS مرکز شد.');
+          }
+          function changeZoom(delta){var next=Math.max(MIN_ZOOM,Math.min(MAX_ZOOM,zoom+delta));if(next===zoom)return;zoom=next;renderTiles();}
+          function toggleLabels(){
+           labelsOn=!labelsOn;
+           if(by('m18AerialLabels')){by('m18AerialLabels').textContent='نام خیابان‌ها: '+(labelsOn?'روشن':'خاموش');by('m18AerialLabels').setAttribute('aria-pressed',labelsOn?'true':'false');}
+           renderTiles();
+          }
+          function attachPan(){
+           if(!map||map.dataset.panBound==='1')return;map.dataset.panBound='1';
+           map.addEventListener('pointerdown',function(e){if(e.button!==undefined&&e.button!==0)return;drag={x:e.clientX,y:e.clientY};try{map.setPointerCapture(e.pointerId);}catch(_){}});
+           map.addEventListener('pointermove',function(e){
+            if(!drag||!center)return;
+            var dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)<2)return;
+            follow=false;var c=world(center.lat,center.lng,zoom);center=fromWorld(c.x-dx,c.y-dy,zoom);
+            drag.x=e.clientX;drag.y=e.clientY;renderTiles();
+           });
+           function done(){drag=null;}
+           map.addEventListener('pointerup',done);map.addEventListener('pointercancel',done);map.addEventListener('lostpointercapture',done);
+          }
+          function init(){
+           panel=by('m18AerialPanel');map=by('m18AerialMap');tiles=by('m18AerialTiles');labelTiles=by('m18AerialLabelTiles');
+           ring=by('m18AerialRing');labelsBox=by('m18AerialDegreeLabels');marker=by('m18AerialMarker');
+           toggleBtn=by('m18AerialToggle');gpsBtn=by('m18AerialGps');statusBox=by('m18AerialStatus');badge=by('m18AerialGpsBadge');
+           if(!panel||panel.dataset.bound==='1')return;panel.dataset.bound='1';renderDegreeLabels();attachPan();
+           if(toggleBtn)toggleBtn.addEventListener('click',openPanel);
+           if(gpsBtn)gpsBtn.addEventListener('click',function(){if(watchId===null)startWatch();else stopWatch();});
+           if(by('m18AerialZoomIn'))by('m18AerialZoomIn').addEventListener('click',function(){changeZoom(1);});
+           if(by('m18AerialZoomOut'))by('m18AerialZoomOut').addEventListener('click',function(){changeZoom(-1);});
+           if(by('m18AerialCenter'))by('m18AerialCenter').addEventListener('click',centerOnFix);
+           if(by('m18AerialLabels'))by('m18AerialLabels').addEventListener('click',toggleLabels);
+           if(headingNow!==null)setHeading(headingNow);
+          }
+          window.m18AerialHeadingUpdate=setHeading;
+          window.m18AerialStopWatch=stopWatch;
+          window.m18AerialOnMenuShow=function(){if(panel&&!panel.hidden&&watchId===null)startWatch();};
+          if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+          })();
+          </script>"""
+          if "m18-aerial-compass-runtime" in source:
+              raise SystemExit("Runtime marker already exists but build marker was absent; inspect source manually.")
+          script_anchor = source.lower().rfind("</body>")
+          if script_anchor < 0:
+              raise SystemExit("Closing body tag missing; source left unchanged.")
+          source = source[:script_anchor] + "\n" + runtime + "\n" + source[script_anchor:]
+
+          path.write_text(source, encoding="utf-8")
+          print("Patched Menu 18 aerial compass. New source bytes:", path.stat().st_size)
+          PY_PATCH
+
+          python3 - <<'PY_VALIDATE'
+          from pathlib import Path
+          s = Path("Indexxx149.html").read_text(encoding="utf-8")
+          required = [
+              "m18AerialPanel", "m18AerialMap", "m18AerialHeading",
+              "m18AerialLat", "m18AerialLon", "World_Imagery/MapServer/tile",
+              "World_Boundaries_and_Places/MapServer/tile",
+              "window.m18AerialHeadingUpdate(deg)", "window.m18AerialStopWatch()"
+          ]
+          missing = [x for x in required if x not in s]
+          if missing:
+              raise SystemExit("Missing Menu 18 aerial components: " + ", ".join(missing))
+          start = s.index('<script id="m18-aerial-compass-runtime">')
+          end = s.index("</script>", start)
+          Path("/tmp/m18-aerial-compass.js").write_text(s[start:s.find(">", start)+1] and s[s.find(">", start)+1:end], encoding="utf-8")
+          if not s.startswith("<!--") or "</html>" not in s.lower():
+              raise SystemExit("HTML document integrity check failed")
+          PY_VALIDATE
+          node --check /tmp/m18-aerial-compass.js
+
+      - name: Commit patched Indexxx149 source
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Indexxx149.html
+          if git diff --cached --quiet; then
+            echo "No source changes to commit."
+          else
+            git commit -m "Add live satellite compass to Menu 18 in Indexxx149"
+            git push origin HEAD:main
+          fi
+
+      - name: Trigger MiladGeo Indexxx149 APK build
+        env:
+          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error \
+            -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/Aaa149.yml/dispatches" \
+            -d '{"ref":"main"}'
