@@ -28,7 +28,7 @@ function drawUser(){var map=q('m18AerialMap'),u=q('m18AerialUser');if(!map||!u||
 function tiles(){var map=q('m18AerialMap'),box=q('m18AerialTiles');if(!map||!box||!S.center)return;var r=map.getBoundingClientRect(),c=world(S.center.lat,S.center.lng,S.zoom),left=c.x-r.width/2,top=c.y-r.height/2,n=Math.pow(2,S.zoom),x0=Math.floor(left/256)-1,x1=Math.floor((left+r.width)/256)+1,y0=Math.floor(top/256)-1,y1=Math.floor((top+r.height)/256)+1,frag=document.createDocumentFragment();for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){if(y<0||y>=n)continue;var tx=((x%n)+n)%n,base='https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+S.zoom+'/'+y+'/'+tx,img=document.createElement('img');img.alt='';img.draggable=false;img.style.left=(x*256-left)+'px';img.style.top=(y*256-top)+'px';img.src=base;frag.appendChild(img);if(S.layer==='hybrid'){var ov=document.createElement('img');ov.alt='';ov.draggable=false;ov.style.left=img.style.left;ov.style.top=img.style.top;ov.style.zIndex='2';ov.src='https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/'+S.zoom+'/'+y+'/'+tx;frag.appendChild(ov)}}box.replaceChildren(frag);drawUser()}
 function onLocation(p){var c=p.coords,lat=Number(c.latitude),lng=Number(c.longitude);if(!isFinite(lat)||!isFinite(lng))return;S.pos={lat:lat,lng:lng,accuracy:Number(c.accuracy)||0};if(S.follow||!S.center)S.center={lat:lat,lng:lng};t('m18AerialLat',lat.toFixed(6));t('m18AerialLng',lng.toFixed(6));t('m18AerialAccuracy',S.pos.accuracy?Math.round(S.pos.accuracy)+' m':'—');var u=utm(lat,lng);t('m18AerialUtm','WGS84: '+lat.toFixed(7)+', '+lng.toFixed(7)+' | UTM '+u.zone+u.hem+' | E '+u.x.toFixed(2)+' | N '+u.y.toFixed(2));t('m18AerialStatus','موقعیت زنده دریافت شد ✓ · دقت GPS حدود '+(S.pos.accuracy?Math.round(S.pos.accuracy)+' متر':'نامشخص'));t('m18AerialGps','✓ GPS فعال');hideMsg();tiles()}
 function gps(){if(!navigator.geolocation){showMsg('GPS در این دستگاه در دسترس نیست.');t('m18AerialStatus','مرورگر اجازه مکان‌یابی نمی‌دهد.');return}if(S.watch!==null)return;t('m18AerialStatus','در حال دریافت موقعیت دقیق GPS…');showMsg('در حال دریافت موقعیت GPS…');try{S.watch=navigator.geolocation.watchPosition(onLocation,function(e){S.watch=null;var s=e&&e.code===1?'اجازه مکان‌یابی داده نشده است؛ مجوز Location را برای MiladGeo فعال کن.':'موقعیت GPS دریافت نشد؛ GPS گوشی و مجوز مکان را بررسی کن.';t('m18AerialStatus',s);showMsg(s)},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}catch(e){S.watch=null;t('m18AerialStatus','شروع GPS ناموفق بود. دوباره تلاش کن.')}}
-function heading(e){var h=null;if(typeof e.webkitCompassHeading==='number'&&isFinite(e.webkitCompassHeading))h=e.webkitCompassHeading;else if(typeof e.alpha==='number'&&isFinite(e.alpha)){var a=0;try{a=Number((screen.orientation&&screen.orientation.angle)||window.orientation||0)||0}catch(_){}h=360-e.alpha+a}if(!isFinite(h))return;S.heading=(h%360+360)%360;t('m18AerialHeading',S.heading.toFixed(1)+'°');var n=q('m18AerialNeedle');if(n)n.style.transform='translate3d(-50%,-50%,0) rotate('+S.heading+'deg')}
+function heading(e){var h=null;if(typeof e.webkitCompassHeading==='number'&&isFinite(e.webkitCompassHeading))h=e.webkitCompassHeading;else if(typeof e.alpha==='number'&&isFinite(e.alpha)){var a=0;try{a=Number((screen.orientation&&screen.orientation.angle)||window.orientation||0)||0}catch(_){}h=360-e.alpha+a}if(!isFinite(h))return;var raw=(h%360+360)%360;if(S.heading===null)S.heading=raw;else{var d=((raw-S.heading+540)%360)-180;S.heading=(S.heading+d*.22+360)%360}t('m18AerialHeading',S.heading.toFixed(1)+'°');var n=q('m18AerialNeedle');if(n)n.style.transform='translate3d(-50%,-50%,0) rotate('+S.heading+'deg')}
 function startHead(){if(S.handler)return;S.handler=heading;window.addEventListener('deviceorientationabsolute',S.handler,true);window.addEventListener('deviceorientation',S.handler,true)}
 function stop(){if(S.watch!==null&&navigator.geolocation){navigator.geolocation.clearWatch(S.watch);S.watch=null}if(S.handler){window.removeEventListener('deviceorientationabsolute',S.handler,true);window.removeEventListener('deviceorientation',S.handler,true);S.handler=null}}
 function showMsg(s){var n=q('m18AerialMapMsg');if(n){n.textContent=s;n.hidden=false}}function hideMsg(){var n=q('m18AerialMapMsg');if(n)n.hidden=true}
@@ -37,7 +37,48 @@ function layer(){S.layer=S.layer==='satellite'?'hybrid':'satellite';t('m18Aerial
 function close(){q('m18AerialPanel').hidden=true;q('m18AerialToggle').textContent='🛰️ نمایش موقعیت زنده روی تصویر هوایی';q('m18AerialPanel').classList.remove('m18a-full');S.follow=false;stop()}
 function open(){S.follow=true;q('m18AerialPanel').hidden=false;q('m18AerialToggle').textContent='🛰️ بستن نمای تصویر هوایی';gps();startHead();var b=q('m18Start');if(b)b.click();if(S.center)tiles()}
 function bind(id,fn){var b=q(id);if(b&&!b.dataset.aerialBound){b.dataset.aerialBound='1';b.addEventListener('click',fn)}}
+function initMenu18Cards(){
+ var root=q('menu18');
+ if(!root)return;
+ var grid=root.querySelector('.m18-card-grid');
+ if(grid&&!grid.querySelector('[data-m18-open="m18PanelRecords"]')){
+  var b=document.createElement('button');
+  b.type='button';b.className='m18-menu-card';b.setAttribute('data-m18-open','m18PanelRecords');
+  b.innerHTML='<span aria-label="ثبت مشاهدات" class="m18-card-photo m18-card-records-photo" role="img">📋</span><b>ثبت مشاهدات</b><small>ذخیره و مرور قرائت‌های میدانی</small>';
+  grid.appendChild(b);
+ }
+ function openCard(card){
+  if(!card||!root.contains(card))return false;
+  var id=card.getAttribute('data-m18-open'),panel=id&&q(id);
+  if(!panel||!root.contains(panel)||!panel.classList.contains('m18-panel-card'))return false;
+  Array.prototype.forEach.call(root.querySelectorAll('[data-m18-open]'),function(x){
+   var active=x===card;x.classList.toggle('active',active);x.setAttribute('aria-pressed',active?'true':'false');
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('.m18-panel-card'),function(x){x.classList.toggle('open',x===panel)});
+  try{panel.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(_){try{panel.scrollIntoView(false)}catch(__){}}
+  return true;
+ }
+ window.m18OpenDirect=openCard;
+ if(root.dataset.m18AerialCardsBound==='1')return;
+ root.dataset.m18AerialCardsBound='1';
+ var lastCard=null,lastAt=0;
+ function routeCardEvent(e){
+  var node=e.target;
+  while(node&&node!==root&&!(node.getAttribute&&node.hasAttribute('data-m18-open')))node=node.parentElement;
+  if(!node||node===root)return;
+  if(e.type==='pointerup'&&e.button!==0)return;
+  var now=Date.now();
+  if(lastCard===node&&now-lastAt<500){if(e.cancelable)e.preventDefault();e.stopPropagation();return;}
+  lastCard=node;lastAt=now;
+  if(e.cancelable)e.preventDefault();
+  e.stopPropagation();
+  openCard(node);
+ }
+ root.addEventListener('pointerup',routeCardEvent,true);
+ root.addEventListener('touchend',routeCardEvent,{capture:true,passive:false});
+ root.addEventListener('click',routeCardEvent,true);
+}
 function init(){var panel=q('m18AerialPanel');if(!panel)return;bind('m18AerialToggle',function(){panel.hidden?open():close()});bind('m18AerialClose',close);bind('m18AerialGps',function(){S.follow=true;gps()});bind('m18AerialPlus',function(){zoom(1)});bind('m18AerialMinus',function(){zoom(-1)});bind('m18AerialCenter',center);bind('m18AerialLayer',layer);bind('m18AerialFull',function(){panel.classList.toggle('m18a-full');setTimeout(tiles,80)});var map=q('m18AerialMap');if(map&&!map.dataset.aerialGestures){map.dataset.aerialGestures='1';map.addEventListener('pointerdown',function(e){if(e.target.closest('button'))return;S.drag={x:e.clientX,y:e.clientY};try{map.setPointerCapture(e.pointerId)}catch(_){}});map.addEventListener('pointermove',function(e){if(!S.drag||!S.center)return;var dx=e.clientX-S.drag.x,dy=e.clientY-S.drag.y;S.drag={x:e.clientX,y:e.clientY};S.follow=false;var c=world(S.center.lat,S.center.lng,S.zoom);S.center=ll(c.x-dx,c.y-dy,S.zoom);tiles()});map.addEventListener('pointerup',function(){S.drag=null});map.addEventListener('pointercancel',function(){S.drag=null});map.addEventListener('wheel',function(e){e.preventDefault();zoom(e.deltaY<0?1:-1)},{passive:false})}var old=window.m18Stop;window.m18Stop=function(){try{if(old)old()}catch(e){}stop()};window.addEventListener('resize',function(){if(!panel.hidden)tiles()})}
-function boot(){css();markup();init()}
+function boot(){css();markup();if(!q('m18-aerial-card-css')){var cs=document.createElement('style');cs.id='m18-aerial-card-css';cs.textContent='#m18AerialNeedle{z-index:5}#m18AerialHub{z-index:6}#menu18 .m18-card-records-photo{display:grid;place-items:center;background:linear-gradient(145deg,#e1eadc,#96ad91);font-size:38px;text-shadow:0 2px 3px #0002}';document.head.appendChild(cs)}initMenu18Cards();init()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();window.m18AerialStop=stop;
 })();
