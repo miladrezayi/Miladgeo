@@ -30,8 +30,9 @@ panel_end_new = '''<div class="m18-status" id="m18Status">برای شروع، د
 <div class="m18-aerial-mode" id="m18AerialMode" hidden>
   <div class="m18-aerial-readouts">
     <div><small>HEADING</small><strong id="m18AerialHeading">—°</strong><span>جهت گوشی</span></div>
-    <div><small>GPS POSITION</small><b id="m18AerialCoord">منتظر موقعیت</b><span id="m18AerialAccuracy">دقت GPS: —</span></div>
+    <div><small>GPS POSITION</small><b id="m18AerialCoord">منتظر موقعیت</b><span id="m18AerialDecimal" class="m18-aerial-decimal">LAT / LON: —</span><span id="m18AerialAccuracy">دقت GPS: —</span></div>
   </div>
+  <div class="m18-aerial-utm" id="m18AerialUtm">UTM: منتظر مختصات</div>
   <div class="m18-aerial-mapbar">
     <button id="m18AerialLayer" type="button">🛰️ تصویر هوایی + برچسب</button>
     <span>نمای شمال‌بالا · حلقه هم‌جهت با گوشی</span>
@@ -82,6 +83,7 @@ css = r'''
 .m18-aerial-readouts strong{display:block;font:1000 27px Arial,sans-serif;color:#8ee18b;direction:ltr}
 .m18-aerial-readouts b{display:block;font:900 12px Tahoma,Arial,sans-serif;color:#fff;direction:ltr;overflow-wrap:anywhere;margin-top:3px}
 .m18-aerial-readouts span{display:block;font:700 9px Tahoma,Arial,sans-serif;color:#d4dfd1;margin-top:3px}
+.m18-aerial-readouts .m18-aerial-decimal{font:700 8px Arial,sans-serif;direction:ltr;unicode-bidi:isolate;color:#c8d8c7;overflow-wrap:anywhere}.m18-aerial-utm{margin:-2px 0 8px;padding:6px 8px;border:1px solid #728271;border-radius:8px;background:rgba(255,255,255,.55);color:#354b38;font:800 9px Tahoma,Arial,sans-serif;direction:ltr;text-align:center;overflow-wrap:anywhere}
 .m18-aerial-mapbar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:5px 0 7px}
 .m18-aerial-mapbar button{min-height:37px;padding:6px 10px;border:1px solid #536a56;border-radius:9px;background:linear-gradient(#f6f8f2,#cdd8c9);font:900 11px Tahoma,Arial,sans-serif;color:#1c2b1f}
 .m18-aerial-mapbar span{font:800 9px Tahoma,Arial,sans-serif;color:#596557;text-align:left}
@@ -111,9 +113,11 @@ if style_end < 0:
 src = src[:style_end] + css + src[style_end:]
 
 js = r'''
-var m18AerialWatch=null,m18AerialCurrent=null,m18AerialCenter=null,m18AerialZoom=18,m18AerialLayer='hybrid',m18AerialFollow=true,m18AerialDrag=null,m18AerialRoseReady=false;
+var m18AerialWatch=null,m18AerialCurrent=null,m18AerialCenter=null,m18AerialZoom=18,m18AerialLayer='hybrid',m18AerialFollow=true,m18AerialDrag=null,m18AerialRoseReady=false,m18LastLat=null,m18LastLng=null;
 function m18AerialLatLonToWorld18(lat,lon,z){var n=Math.pow(2,z),size=256*n,clamped=Math.max(-85.05112878,Math.min(85.05112878,lat)),rad=clamped*Math.PI/180;return{x:(lon+180)/360*size,y:(1-Math.log(Math.tan(rad)+1/Math.cos(rad))/Math.PI)/2*size};}
 function m18AerialWorldToLatLon18(x,y,z){var size=256*Math.pow(2,z),lon=x/size*360-180,n=Math.PI-2*Math.PI*y/size;return{lat:180/Math.PI*Math.atan(Math.sinh(n)),lon:lon};}
+function m18AerialDms18(value,pos,neg){var a=Math.abs(Number(value)),d=Math.floor(a),mf=(a-d)*60,m=Math.floor(mf),sec=(mf-m)*60;if(Math.round(sec*10)>=600){sec=0;m++;}if(m>=60){m=0;d++;}return d+'° '+String(m).padStart(2,'0')+'′ '+sec.toFixed(1).padStart(4,'0')+'″ '+(Number(value)>=0?pos:neg);}
+function m18AerialUtm18(lat,lon){var a=6378137,e=0.0066943799901413165,k0=0.9996,latR=lat*Math.PI/180,lonR=lon*Math.PI/180,zone=Math.floor((lon+180)/6)+1,lon0=((zone-1)*6-180+3)*Math.PI/180,ep=e/(1-e),N=a/Math.sqrt(1-e*Math.sin(latR)*Math.sin(latR)),T=Math.tan(latR)*Math.tan(latR),C=ep*Math.cos(latR)*Math.cos(latR),A=Math.cos(latR)*(lonR-lon0),M=a*((1-e/4-3*e*e/64-5*e*e*e/256)*latR-(3*e/8+3*e*e/32+45*e*e*e/1024)*Math.sin(2*latR)+(15*e*e/256+45*e*e*e/1024)*Math.sin(4*latR)-(35*e*e*e/3072)*Math.sin(6*latR));var x=k0*N*(A+(1-T+C)*A*A*A/6+(5-18*T+T*T+72*C-58*ep)*A*A*A*A*A/120)+500000;var y=k0*(M+N*Math.tan(latR)*(A*A/2+(5-T+9*C+4*C*C)*A*A*A*A/24+(61-58*T+T*T+600*C-330*ep)*A*A*A*A*A*A/720)),hemisphere=lat<0?'S':'N';if(lat<0)y+=10000000;return{zone:zone,hemisphere:hemisphere,easting:x,northing:y};}
 function m18AerialTileUrl18(x,y,z,reference){var n=Math.pow(2,z),tx=((x%n)+n)%n;if(y<0||y>=n)return'';if(reference)return'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/'+z+'/'+y+'/'+tx;return'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+tx;}
 function m18AerialBuildRose18(){
  if(m18AerialRoseReady)return;var ticks=q18('m18AerialTicks'),nums=q18('m18AerialDegreeLabels'),dirs=q18('m18AerialCardinals');if(!ticks||!nums||!dirs)return;var ns='http://www.w3.org/2000/svg';
@@ -130,7 +134,7 @@ function m18AerialRender18(){
  var dot=q18('m18AerialUserDot');if(dot&&m18AerialCurrent){var user=m18AerialLatLonToWorld18(m18AerialCurrent.lat,m18AerialCurrent.lon,z),sx=w/2+(user.x-center.x),sy=h/2+(user.y-center.y),visible=sx>-14&&sx<w+14&&sy>-14&&sy<h+14;dot.style.display=visible?'block':'none';dot.style.left=sx.toFixed(1)+'px';dot.style.top=sy.toFixed(1)+'px';}else if(dot)dot.style.display='none';
  var scale=q18('m18AerialScale');if(scale){var mpp=156543.03392*Math.cos((m18AerialCenter.lat||0)*Math.PI/180)/Math.pow(2,z),metres=mpp*Math.min(w,240);scale.textContent=metres>=1000?(metres/1000).toFixed(1)+' km across':'≈ '+Math.round(metres)+' m across';}
 }
-function m18AerialUpdateCoords18(pos){var c=pos.coords,lat=Number(c.latitude),lon=Number(c.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;m18AerialCurrent={lat:lat,lon:lon,accuracy:Number(c.accuracy)||0,altitude:Number(c.altitude)};m18LastLat=lat;m18LastLng=lon;var co=q18('m18AerialCoord'),ac=q18('m18AerialAccuracy');if(co)co.textContent=Math.abs(lat).toFixed(6)+'° '+(lat>=0?'N':'S')+'  |  '+Math.abs(lon).toFixed(6)+'° '+(lon>=0?'E':'W');if(ac)ac.textContent='دقت GPS: ±'+Math.round(m18AerialCurrent.accuracy)+' متر';if(m18AerialFollow||!m18AerialCenter)m18AerialCenter={lat:lat,lon:lon};m18AerialRender18();m18AerialSetStatus18('موقعیت GPS دریافت شد ✓  دقت اعلامی دستگاه: ±'+Math.round(m18AerialCurrent.accuracy)+' متر','');}
+function m18AerialUpdateCoords18(pos){var c=pos.coords,lat=Number(c.latitude),lon=Number(c.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon))return;m18AerialCurrent={lat:lat,lon:lon,accuracy:Number(c.accuracy)||0,altitude:Number(c.altitude)};m18LastLat=lat;m18LastLng=lon;var co=q18('m18AerialCoord'),dec=q18('m18AerialDecimal'),utm=q18('m18AerialUtm'),ac=q18('m18AerialAccuracy');if(co)co.textContent=m18AerialDms18(lat,'N','S')+'  |  '+m18AerialDms18(lon,'E','W');if(dec)dec.textContent='LAT '+lat.toFixed(6)+'  ·  LON '+lon.toFixed(6);if(utm){var u=m18AerialUtm18(lat,lon);utm.textContent='UTM Zone '+u.zone+u.hemisphere+'  ·  E '+u.easting.toFixed(2)+' m  ·  N '+u.northing.toFixed(2)+' m';}if(ac)ac.textContent='دقت GPS: ±'+Math.round(m18AerialCurrent.accuracy)+' متر';if(m18AerialFollow||!m18AerialCenter)m18AerialCenter={lat:lat,lon:lon};m18AerialRender18();m18AerialSetStatus18('موقعیت GPS دریافت شد ✓  دقت اعلامی دستگاه: ±'+Math.round(m18AerialCurrent.accuracy)+' متر','');}
 function m18AerialGpsError18(err){var msg='دریافت موقعیت GPS ناموفق بود. مجوز مکان و روشن بودن GPS را بررسی کنید.';if(err&&err.code===1)msg='مجوز موقعیت مکانی رد شده است؛ دسترسی Location را برای MiladGeo فعال کنید.';else if(err&&err.code===2)msg='موقعیت در دسترس نیست؛ GPS یا خدمات مکان‌یابی گوشی را بررسی کنید.';else if(err&&err.code===3)msg='زمان دریافت موقعیت تمام شد؛ فضای باز یا آنتن GPS بهتر را امتحان کنید.';m18AerialSetStatus18(msg,'');}
 function m18AerialStartGps18(){if(!navigator.geolocation){m18AerialSetStatus18('این محیط از GPS مرورگر پشتیبانی نمی‌کند.','');return;}if(m18AerialWatch!==null)return;m18AerialSetStatus18('در حال دریافت موقعیت دقیق GPS…','در حال دریافت موقعیت GPS…');try{m18AerialWatch=navigator.geolocation.watchPosition(m18AerialUpdateCoords18,m18AerialGpsError18,{enableHighAccuracy:true,maximumAge:1000,timeout:20000});}catch(e){m18AerialWatch=null;m18AerialSetStatus18('شروع GPS انجام نشد؛ مجوز و تنظیمات مکان‌یابی را بررسی کنید.','');}}
 function m18AerialStopGps18(){if(m18AerialWatch!==null&&navigator.geolocation){try{navigator.geolocation.clearWatch(m18AerialWatch);}catch(e){}}m18AerialWatch=null;}
