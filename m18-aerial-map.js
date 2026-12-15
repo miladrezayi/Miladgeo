@@ -1,5 +1,5 @@
 /* MiladGeo Menu 18: live aerial map + rotating compass rose. Injected by Aaa151 APK workflow. */
-/* v3: paired with the Indexxx149 SheetJS preflight repair and checked build pipeline. */
+/* v4: uses the clean APK staging path and bundled offline spreadsheet engine. */
 (function(){
 'use strict';
 var S={pos:null,center:null,zoom:17,layer:'satellite',follow:true,heading:null,watch:null,handler:null,drag:null};
