@@ -245,7 +245,7 @@ def patch_java() -> None:
 """
     java = insert_before_once(
         java,
-        "protected void onActivityResult(int requestCode, int resultCode, Intent data)",
+        "private void openIncomingDocument()",
         helpers,
         "Menu 10 native picker methods",
     )
