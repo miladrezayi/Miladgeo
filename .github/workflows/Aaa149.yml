@@ -7,6 +7,7 @@ on:
       - 'Index880.html'
       - 'Indexxx149.html'
       - '.github/scripts/menu18_aerial_compass.py'
+      - '.github/scripts/patch_menu10_native_picker.py'
       - '.github/workflows/Aaa149.yml'
       - 'icon.png'
       - 'Index885robot13.html'
@@ -2804,6 +2805,11 @@ jobs:
           grep -q 'Preserve the file extension' app/src/main/java/com/miladgeo/app/MainActivity.java
           grep -q 'versionCode 310' app/build.gradle
           grep -q "versionName '2.0.135'" app/build.gradle
+
+      - name: Patch Menu 10 native camera and gallery
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/patch_menu10_native_picker.py
 
       - name: Build Release APK and AAB
         env:
