@@ -25,6 +25,7 @@ on:
       - '.github/workflows/X102.yml'
       - '.github/workflows/XX222_AutoOpen_Bazaar.yml'
       - '.github/workflows/XX272_AutoOpen_Bazaar.yml'
+      - '.github/workflows/Aaa151.yml'
 
 jobs:
   build:
@@ -944,11 +945,23 @@ jobs:
                                   launchCameraForWebView();
                                   return true;
                               }
-                              Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                              Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                               intent.addCategory(Intent.CATEGORY_OPENABLE);
                               intent.setType(wantsImage ? "image/*" : "*/*");
+                              intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                               intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
-                              startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                              Intent chooser = Intent.createChooser(intent, wantsImage ? "انتخاب تصویر از گالری" : "انتخاب فایل");
+                              try {
+                                  startActivityForResult(chooser, FILE_CHOOSER_REQUEST);
+                              } catch (Exception pickerError) {
+                                  // Fallback for devices without a GET_CONTENT image provider.
+                                  Intent fallback = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                                  fallback.addCategory(Intent.CATEGORY_OPENABLE);
+                                  fallback.setType(wantsImage ? "image/*" : "*/*");
+                                  fallback.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                                  fallback.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                                  startActivityForResult(fallback, FILE_CHOOSER_REQUEST);
+                              }
                               return true;
                           } catch (Exception e) {
                               filePathCallback = null;
@@ -2537,6 +2550,8 @@ jobs:
           grep -q 'NOTE_SPEECH_RESULT_REQUEST' app/src/main/java/com/miladgeo/app/MainActivity.java
           grep -q 'm20NoteToggleSpeech' app/src/main/assets/index.html
           grep -q 'androidx.core.content.FileProvider' app/src/main/AndroidManifest.xml
+          grep -q 'Intent.ACTION_GET_CONTENT' app/src/main/java/com/miladgeo/app/MainActivity.java
+          grep -q 'انتخاب تصویر از گالری' app/src/main/java/com/miladgeo/app/MainActivity.java
           grep -q 'CameraManager' app/src/main/java/com/miladgeo/app/MainActivity.java
           grep -q 'setTorch' app/src/main/java/com/miladgeo/app/MainActivity.java
           grep -q 'function m18ToggleFlash' app/src/main/assets/index.html
