@@ -462,6 +462,7 @@
           twoPlayerTurn = 1;
           twoPlayerRoundPoints = { 1: null, 2: null };
           twoPlayerRoundGuesses = { 1: null, 2: null };
+          updateTwoPlayerControls();
         } else {
           runScore = 0;
           scoreBeforeStage = 0;
@@ -589,6 +590,7 @@
   function nextStage() {
     if (twoPlayerMode && twoPlayerTurn === 1) {
       twoPlayerTurn = 2;
+      updateTwoPlayerControls();
       stageAnswered = false;
       clearMapOverlays();
       $('result-overlay').classList.add('is-hidden');
@@ -611,6 +613,7 @@
       twoPlayerTurn = 1;
       twoPlayerRoundPoints = { 1: null, 2: null };
       twoPlayerRoundGuesses = { 1: null, 2: null };
+      updateTwoPlayerControls();
     }
     beginStage(currentStageIndex + 1);
     setStatus('مرحله بعد آماده است. محل را روی نقشه حدس بزن.');
@@ -664,6 +667,7 @@
             const distance = Core.distanceKm(selectedGuess, currentStage().target);
             const points = Number(twoPlayerRoundPoints[twoPlayerTurn]);
             presentResult(Number.isFinite(points) ? points : Core.scoreFromDistance(distance), distance);
+            saveProgress();
           } else {
             runScore = scoreBeforeStage;
             openResult();
