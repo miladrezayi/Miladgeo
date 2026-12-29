@@ -37,3 +37,24 @@ test('former Osaka station indoor-prone target is moved to an outdoor street are
   assert.equal(osaka.name, 'خیابان دوتونبوری');
   assert.ok(Math.abs(osaka.target.lat - 34.6687) < 0.0001);
 });
+
+test('verified landmark coordinates match the named place and country', () => {
+  const expected = new Map([
+    [1, [48.8584, 2.2945]],
+    [2, [41.889373, 12.492438]],
+    [4, [52.5163, 13.3777]],
+    [11, [29.9792, 31.1342]],
+    [12, [29.97528, 31.1376]],
+    [23, [31.24033, 121.48604]],
+    [25, [35.6818718, 139.7658469]],
+    [39, [38.42372, 27.14282]]
+  ]);
+  for (const [id, coords] of expected) {
+    const stage = stages.find(item => item.id === id);
+    assert.ok(stage, 'missing stage ' + id);
+    assert.ok(Math.abs(stage.target.lat - coords[0]) < 0.000001, 'wrong latitude at stage ' + id);
+    assert.ok(Math.abs(stage.target.lng - coords[1]) < 0.000001, 'wrong longitude at stage ' + id);
+  }
+  assert.equal(stages.find(item => item.id === 25).name, 'ایستگاه توکیو');
+  assert.equal(stages.find(item => item.id === 39).name, 'میدان ۹ سپتامبر');
+});
