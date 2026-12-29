@@ -5,8 +5,7 @@ import android.os.Bundle;
 import android.os.Build;
 import android.graphics.Color;
 import android.view.Window;
-import android.view.View;
-import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.net.Uri;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -18,6 +17,7 @@ import androidx.webkit.WebViewAssetLoader;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.graphics.Insets;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -38,6 +38,10 @@ public class MainActivity extends Activity {
         assetLoader = new WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
             .build();
+
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(25, 8, 35));
+        root.setClipToPadding(false);
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(25, 8, 35));
@@ -90,13 +94,28 @@ public class MainActivity extends Activity {
             }
         });
         webView.setWebChromeClient(new WebChromeClient());
-        setContentView(webView);
-        ViewCompat.setOnApplyWindowInsetsListener(webView, (view, insets) -> {
-            androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(0, bars.top, 0, bars.bottom);
+        FrameLayout.LayoutParams webViewLayout = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        );
+        root.addView(webView, webViewLayout);
+        setContentView(root);
+
+        // Keep the WebView's actual viewport inside the Android system bars.
+        // Margins are more reliable than WebView padding for CSS 100dvh/fixed layouts.
+        ViewCompat.setOnApplyWindowInsetsListener(root, (view, insets) -> {
+            Insets bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+            );
+            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) webView.getLayoutParams();
+            if (params.leftMargin != bars.left || params.topMargin != bars.top ||
+                params.rightMargin != bars.right || params.bottomMargin != bars.bottom) {
+                params.setMargins(bars.left, bars.top, bars.right, bars.bottom);
+                webView.setLayoutParams(params);
+            }
             return insets;
         });
-        ViewCompat.requestApplyInsets(webView);
+        ViewCompat.requestApplyWindowInsets(root);
         webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 

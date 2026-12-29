@@ -92,10 +92,13 @@ test('MENU and EXIT controls exist and have working handlers', () => {
   assert.match(native, /geopin3d/);
 });
 
-test('Android system bars are inset by the native window and bottom controls remain in flow', () => {
-  assert.ok(native.includes('ViewCompat.setOnApplyWindowInsetsListener(webView'));
+test('Android system bars define the WebView viewport bounds and bottom controls remain in flow', () => {
+  assert.ok(native.includes('FrameLayout root = new FrameLayout(this)'));
+  assert.ok(native.includes('root.addView(webView, webViewLayout)'));
+  assert.ok(native.includes('ViewCompat.setOnApplyWindowInsetsListener(root'));
+  assert.ok(native.includes('WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()'));
+  assert.ok(native.includes('params.setMargins(bars.left, bars.top, bars.right, bars.bottom)'));
   assert.ok(native.includes('WindowCompat.setDecorFitsSystemWindows(getWindow(), false)'));
-  assert.ok(native.includes('WindowInsetsCompat.Type.systemBars()'));
   assert.ok(css.includes('position:relative!important'));
   assert.ok(css.includes('height:100dvh'));
 });
