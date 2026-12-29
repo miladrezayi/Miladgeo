@@ -115,8 +115,8 @@ jobs:
                   applicationId 'com.miladgeo.geopin3d'
                   minSdk 23
                   targetSdk 35
-                  versionCode 16
-                  versionName '1.7.0'
+                  versionCode 17
+                  versionName '1.8.0'
               }
 
               compileOptions {
@@ -163,12 +163,16 @@ jobs:
           cat > app/src/main/res/drawable/ic_geopin.xml <<'ICON'
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
               android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-              <path android:fillColor="#35105A" android:pathData="M0,0h108v108h-108z"/>
-              <path android:fillColor="#E98A39" android:pathData="M54,45 C39,24 20,20 5,30 C17,31 22,39 27,46 C18,43 11,45 5,50 C23,49 32,60 42,65 C48,68 52,66 54,62 C56,66 60,68 66,65 C76,60 85,49 103,50 C97,45 90,43 81,46 C86,39 91,31 103,30 C88,20 69,24 54,45Z"/>
-              <path android:fillColor="#F5F2FF" android:pathData="M54,30 C39,29 34,41 37,54 C39,65 46,72 54,75 C62,72 69,65 71,54 C74,41 69,29 54,30Z"/>
-              <path android:fillColor="#FFB52E" android:pathData="M62,48l19,7-17,9z"/>
-              <path android:strokeColor="#54CFFF" android:strokeWidth="2.8" android:fillColor="@android:color/transparent" android:pathData="M54,64 C35,64 20,77 20,89 C20,99 54,104 54,104 C54,104 88,99 88,89 C88,77 73,64 54,64Z"/>
-              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.4" android:fillColor="@android:color/transparent" android:pathData="M22,86 C38,79 70,79 86,86 M54,65 C45,76 45,91 54,103 M54,65 C63,76 63,91 54,103"/>
+              <path android:fillColor="#321047" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#183B75" android:pathData="M54,47m-43,0a43,43 0,1 0,86 0a43,43 0,1 0,-86 0"/>
+              <path android:strokeColor="#54D9FF" android:strokeWidth="1.8" android:fillColor="@android:color/transparent" android:pathData="M13,47h82 M54,5c-18,17 -18,67 0,85 M54,5c18,17 18,67 0,85 M22,23c18,9 46,9 64,0 M22,71c18,-9 46,-9 64,0"/>
+              <path android:fillColor="#E98A39" android:pathData="M51,42 C37,22 18,18 4,28 C15,30 20,37 25,44 C17,42 10,44 4,49 C22,49 31,59 41,64 C46,67 49,65 51,61 C53,65 57,67 62,64 C72,59 81,49 104,49 C98,44 91,42 83,44 C88,37 93,30 104,28 C90,18 70,22 51,42Z"/>
+              <path android:fillColor="#F5F2FF" android:pathData="M51,28 C37,27 32,39 35,51 C37,62 44,68 51,71 C59,68 66,62 68,51 C71,39 65,27 51,28Z"/>
+              <path android:fillColor="#FFB52E" android:pathData="M59,46l19,7-17,9z"/>
+              <path android:fillColor="#25143E" android:pathData="M44,42a3,3 0,1 0,0.1 0"/>
+              <path android:fillColor="#F5B82E" android:pathData="M54,62 C45,62 40,68 40,75 C40,85 54,96 54,96 C54,96 68,85 68,75 C68,68 63,62 54,62Z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M54,68a7,7 0,1 0,0.1 0"/>
+              <path android:fillColor="#F5B82E" android:pathData="M54,71l2,4 5,1-5,2-2,5-2-5-5-2 5-1z"/>
           </vector>
           ICON
 
