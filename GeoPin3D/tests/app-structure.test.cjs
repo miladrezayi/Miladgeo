@@ -91,11 +91,11 @@ test('MENU and EXIT controls exist and have working handlers', () => {
   assert.match(native, /geopin3d/);
 });
 
-test('Android system bars are applied as WebView insets', () => {
-  assert.match(native, /setOnApplyWindowInsetsListener/);
-  assert.match(native, /WindowInsets\.Type\.statusBars/);
-  assert.match(native, /WindowInsets\.Type\.navigationBars/);
-  assert.match(css, /\.bottom-actions\{\s*position:fixed/);
+test('Android system bars are not double-applied and bottom controls stay in the viewport', () => {
+  assert.doesNotMatch(native, /setOnApplyWindowInsetsListener/);
+  assert.match(css, /\.bottom-actions\{[\s\S]*?position:relative!important/);
+  assert.match(css, /height:100dvh/);
+  assert.match(css, /padding:5px 0 5px/);
 });
 
 test('compact single-screen layout has map confirmation and glass score modal', () => {
