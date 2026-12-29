@@ -2,7 +2,7 @@
 
 بازی جغرافیایی مرحله‌ای برای Android و وب. برنامه با باز شدن مستقیم وارد مرحله اول می‌شود؛ **ثبت‌نام، حساب کاربری، ورود کلید API و تنظیمات اولیه لازم نیست.**
 
-## نسخه بدون کلید چگونه کار می‌کند؟
+## نسخه بدون کلید چگونه کار می‌کند؟ (نسخه 1.3.0)
 
 - موتور سه‌بعدی: CesiumJS، بسته‌بندی‌شده داخل APK.
 - ساختمان‌های سه‌بعدی: Re:Earth Buildings (داده‌های OSM و Overture، دریافت زنده و بدون کلید).
@@ -14,7 +14,7 @@
 
 ## نکته مهم درباره تصاویر
 
-این نسخه دیگر از تصاویر فوتورئال Google Earth استفاده نمی‌کند؛ Google Photorealistic 3D Tiles به کلید Google Maps Platform و Billing نیاز دارد. داده‌های مجاز بدون کلید که در این نسخه جایگزین شده‌اند، مدل ساختمان‌های سه‌بعدی و زمین را به شکل زنده نمایش می‌دهند، اما عکس ماهواره‌ای بافت‌دار Google Earth نیستند. در نتیجه جزئیات واقعی مانند پرچم‌های کوچک، خودروها و پلاک‌ها قابل تضمین نیستند.
+این نسخه از تصاویر ماهواره‌ای/هوایی Esri World Imagery روی کره سه‌بعدی استفاده می‌کند و در کنار آن، مدل‌های سه‌بعدی Re:Earth را در صورت دسترس بودن نمایش می‌دهد. این ترکیب از نقشه خیابانی ساده واقع‌گرایانه‌تر است، اما معادل مش فوتورئالیستیک Google Earth نیست. برای استفاده از Google Photorealistic 3D Tiles باید کلید Google Maps Platform و حساب دارای Billing در اختیار برنامه باشد؛ در این نسخه هیچ کلید یا حسابی از کاربر درخواست نمی‌شود.
 
 ## اجرای وب
 
@@ -41,7 +41,8 @@ Workflow در `.github/workflows/geopin3d-apk.yml` قرار دارد. با push 
 
 ## انتساب و شرایط استفاده
 
-- نقشه پایه: © OpenStreetMap contributors — https://www.openstreetmap.org/copyright
+- تصویر ماهواره‌ای/هوایی: © Esri, Vantor, Earthstar Geographics, and the GIS User Community.
+- فهرست کشورها: Natural Earth / datasets/geo-countries (Public Domain).
 - ساختمان‌ها: Re:Earth Buildings, OpenStreetMap contributors, Overture Maps Foundation (ODbL).
 - زمین: Re:Earth Terrain / Mapterhorn.
 - CesiumJS تحت مجوز Apache-2.0 است.
