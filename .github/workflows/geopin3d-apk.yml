@@ -50,6 +50,9 @@ jobs:
           node --check GeoPin3D/stages.js
           node --check GeoPin3D/countries.js
 
+      - name: Validate music downloader
+        run: python3 -m py_compile GeoPin3D/scripts/download_music.py
+
       - name: Download Pixabay licensed background music
         run: python3 GeoPin3D/scripts/download_music.py app/src/main/assets/music
 

@@ -34,7 +34,7 @@ TRACKS = [
 ]
 
 USER_AGENT = "Mozilla/5.0 (compatible; GeogussrPro/2.5.0; +https://github.com/miladrezayi/Miladgeo)"
-CDN_PATTERN = re.compile(r"https?://cdn\\.pixabay\\.com/audio/[^\\s\"'<>]+?\\.mp3(?:\\?[^\\s\"'<>]*)?", re.I)
+CDN_PATTERN = re.compile(r"""https?://cdn[.]pixabay[.]com/audio/[^\\s\"'<>]+?[.]mp3(?:[?][^\\s\"'<>]*)?""", re.I)
 
 
 def walk_json(value):
@@ -52,7 +52,7 @@ def walk_json(value):
 def extract_audio_url(page_text: str) -> str:
     decoded = html.unescape(page_text).replace("\\/", "/").replace("\\u0026", "&")
     scripts = re.findall(
-        r'<script[^>]*type=["\\']application/ld\\+json["\\'][^>]*>(.*?)</script>',
+        r"""<script[^>]*type=["']application/ld[+]json["'][^>]*>(.*?)</script>""",
         decoded,
         flags=re.I | re.S,
     )
@@ -66,7 +66,7 @@ def extract_audio_url(page_text: str) -> str:
                 return candidate
     matches = CDN_PATTERN.findall(decoded)
     for candidate in matches:
-        candidate = candidate.rstrip("\\\\")
+        candidate = candidate.rstrip(chr(92))
         if candidate.startswith("https://cdn.pixabay.com/audio/"):
             return candidate
     raise RuntimeError("Pixabay MP3 contentUrl not found in track page")
@@ -112,10 +112,13 @@ def main() -> None:
                 time.sleep(2 * (attempt + 1))
         if audio_bytes is None:
             raise RuntimeError(f"Cannot download {track['title']}: {last_error}")
-        if len(audio_bytes) < 30_000 or not (
-            audio_bytes.startswith(b"ID3") or audio_bytes.startswith(b"\\xff\\xfb") or
-            audio_bytes.startswith(b"\\xff\\xf3") or audio_bytes.startswith(b"\\xff\\xf2")
-        ):
+        valid_mp3_header = (
+            audio_bytes.startswith(b"ID3") or
+            audio_bytes.startswith(bytes.fromhex("fffb")) or
+            audio_bytes.startswith(bytes.fromhex("fff3")) or
+            audio_bytes.startswith(bytes.fromhex("fff2"))
+        )
+        if len(audio_bytes) < 30_000 or not valid_mp3_header:
             raise RuntimeError(f"Downloaded file is not a valid MP3: {track['title']} ({content_type}, {len(audio_bytes)} bytes)")
         target = output / track["filename"]
         target.write_bytes(audio_bytes)
