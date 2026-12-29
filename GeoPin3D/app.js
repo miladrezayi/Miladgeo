@@ -16,6 +16,19 @@
   let twoPlayerScores = { 1: 0, 2: 0 };
   let twoPlayerRoundPoints = { 1: null, 2: null };
   let twoPlayerRoundGuesses = { 1: null, 2: null };
+  let twoPlayerGuessMarkers = { 1: null, 2: null };
+  let twoPlayerAnswerLines = [];
+  const GAME_THEME_STORAGE = 'geopin3d.theme.v1';
+  const GAME_THEMES = Object.freeze({
+    original: 'رنگ اصلی میلادژیو',
+    green: 'سبز ارتشی',
+    sky: 'صورتی مرمری',
+    silver: 'نقره‌ای',
+    graphiteMarble: 'خاکستری مرمری',
+    muddyGreen: 'سبز لجنی',
+    digital: 'دیجیتالی',
+    white: 'سفید براق'
+  });
   const STREET_VIEW_MODE_STORAGE = 'geopin3d.streetViewMode';
 
   let map = null;
@@ -97,7 +110,12 @@
       else {
         selectedCountryCode = '';
         map.setView([20, 0], 2, { animate: true });
-        $('map-instruction').textContent = 'نقطه حدست را روی نقشه انتخاب کن.';
+        $('map-instruction').textContent = twoPlayerMode
+      ? 'لمس اول برای بازیکن اول؛ لمس دوم برای بازیکن دوم.'
+      : 'نقطه حدست را روی نقشه انتخاب کن.';
+    $('two-player-result').classList.add('is-hidden');
+    $('result-metrics').classList.remove('is-hidden');
+    $('result-stars').classList.remove('is-hidden');
       }
     });
   }
@@ -139,8 +157,42 @@
 
   function setGuessFromLatLng(latlng) {
     if (!map || !latlng || stageAnswered) return;
-    selectedGuess = { lat: Number(latlng.lat), lng: Number(latlng.lng) };
-    if (!Number.isFinite(selectedGuess.lat) || !Number.isFinite(selectedGuess.lng)) return;
+    const guess = { lat: Number(latlng.lat), lng: Number(latlng.lng) };
+    if (!Number.isFinite(guess.lat) || !Number.isFinite(guess.lng)) return;
+
+    if (twoPlayerMode) {
+      const player = twoPlayerTurn === 2 && twoPlayerRoundGuesses[1] ? 2 : 1;
+      if (twoPlayerRoundGuesses[player]) return;
+      twoPlayerRoundGuesses[player] = guess;
+      selectedGuess = guess;
+
+      const color = player === 1 ? '#20bfc0' : '#f2a94b';
+      twoPlayerGuessMarkers[player] = L.circleMarker([guess.lat, guess.lng], {
+        radius: 13,
+        color: '#ffffff',
+        weight: 3,
+        fillColor: color,
+        fillOpacity: 1,
+        className: 'two-player-guess-marker player-' + player,
+        bubblingMouseEvents: false
+      }).addTo(map);
+
+      $('confirm-guess').classList.add('is-hidden');
+      if (player === 1) {
+        twoPlayerTurn = 2;
+        updateTwoPlayerControls();
+        $('map-instruction').textContent = 'حدس بازیکن اول ثبت شد؛ لمس بعدی برای بازیکن دوم است.';
+        setStatus('حدس اول ثبت شد؛ بازیکن دوم روی نقشه لمس کند.', 'success');
+        saveProgress();
+        return;
+      }
+
+      updateTwoPlayerControls();
+      completeTwoPlayerRound();
+      return;
+    }
+
+    selectedGuess = guess;
     if (!guessMarker) {
       guessMarker = L.circleMarker(latlng, {
         radius: 14,
@@ -157,6 +209,23 @@
     $('confirm-guess').classList.remove('is-hidden');
     $('confirm-guess').disabled = false;
     $('map-instruction').textContent = 'حدس ثبت شد؛ برای تغییر، نقطه دیگری را انتخاب کن.';
+  }
+
+  function drawTwoPlayerGuessMarkers() {
+    if (!map) return;
+    [1, 2].forEach(player => {
+      const guess = twoPlayerRoundGuesses[player];
+      if (!guess || twoPlayerGuessMarkers[player]) return;
+      twoPlayerGuessMarkers[player] = L.circleMarker([guess.lat, guess.lng], {
+        radius: 13,
+        color: '#ffffff',
+        weight: 3,
+        fillColor: player === 1 ? '#20bfc0' : '#f2a94b',
+        fillOpacity: 1,
+        className: 'two-player-guess-marker player-' + player,
+        bubblingMouseEvents: false
+      }).addTo(map);
+    });
   }
 
   async function initializeMap() {
@@ -280,6 +349,14 @@
     if (map && guessMarker) map.removeLayer(guessMarker);
     if (map && answerMarker) map.removeLayer(answerMarker);
     if (map && answerLine) map.removeLayer(answerLine);
+    [1, 2].forEach(player => {
+      if (map && twoPlayerGuessMarkers[player]) map.removeLayer(twoPlayerGuessMarkers[player]);
+    });
+    twoPlayerAnswerLines.forEach(line => {
+      if (map && line) map.removeLayer(line);
+    });
+    twoPlayerGuessMarkers = { 1: null, 2: null };
+    twoPlayerAnswerLines = [];
     guessMarker = null;
     answerMarker = null;
     answerLine = null;
@@ -487,29 +564,21 @@
 
   function presentResult(points, distance) {
     const stage = currentStage();
-    const total = twoPlayerMode ? twoPlayerScores[twoPlayerTurn] : runScore;
+    $('two-player-result').classList.add('is-hidden');
+    $('result-metrics').classList.remove('is-hidden');
+    $('result-stars').classList.remove('is-hidden');
 
     $('earned-points').textContent = fa(points);
-    $('total-earned-score').textContent = fa(total);
-    $('result-total-label').textContent = twoPlayerMode
-      ? ('امتیاز کل بازیکن ' + fa(twoPlayerTurn))
-      : 'امتیاز کل بازی';
+    $('total-earned-score').textContent = fa(runScore);
+    $('result-total-label').textContent = 'امتیاز کل بازی';
     $('distance-value').textContent = Core.formatDistance(distance);
     $('country-value').textContent = stage.country;
     $('city-value').textContent = stage.city;
     const reaction = distance < 5 ? 'فوق‌العاده! خیلی نزدیک بودی' : distance < 100 ? 'عالی حدس زدی!' : distance < 1000 ? 'حدس خوبی بود!' : 'این یکی سخت بود!';
-    $('result-title').textContent = twoPlayerMode ? ('بازیکن ' + fa(twoPlayerTurn) + ' — ' + reaction) : reaction;
-    if (twoPlayerMode && twoPlayerTurn === 1) {
-      $('result-note').textContent = 'نوبت بعدی بازیکن دوم است؛ گوشی را به او بده.';
-    } else if (twoPlayerMode) {
-      $('result-note').textContent = 'نتیجه این مرحله — بازیکن ۱: ' + fa(twoPlayerRoundPoints[1] || 0) +
-        ' امتیاز | بازیکن ۲: ' + fa(twoPlayerRoundPoints[2] || 0) + ' امتیاز.';
-    } else {
-      $('result-note').textContent = `مکان واقعی: ${stage.name}، ${stage.city}، ${stage.country}.`;
-    }
-
+    $('result-title').textContent = reaction;
+    $('result-note').textContent = 'مکان واقعی: ' + stage.name + '، ' + stage.city + '، ' + stage.country + '.';
     $('run-score').textContent = fa(runScore);
-    $('map-instruction').textContent = `فاصله: ${Core.formatDistance(distance)}`;
+    $('map-instruction').textContent = 'فاصله: ' + Core.formatDistance(distance);
     $('confirm-guess').classList.add('is-hidden');
 
     answerMarker = L.circleMarker([stage.target.lat, stage.target.lng], {
@@ -531,37 +600,133 @@
     else map.fitBounds(bounds.pad(0.22), { maxZoom: 12 });
 
     $('result-overlay').classList.remove('is-hidden');
-    $('next-stage').querySelector('span').textContent = twoPlayerMode && twoPlayerTurn === 1
-      ? 'نوبت بازیکن دوم'
-      : currentStageIndex === stages.length - 1 ? 'دیدن نتیجه نهایی' : 'مرحله بعدی';
+    $('next-stage').querySelector('span').textContent =
+      currentStageIndex === stages.length - 1 ? 'دیدن نتیجه نهایی' : 'مرحله بعدی';
+  }
+
+  function showTwoPlayerRoundResult() {
+    const stage = currentStage();
+    const first = twoPlayerRoundGuesses[1];
+    const second = twoPlayerRoundGuesses[2];
+    if (!first || !second) return;
+
+    drawTwoPlayerGuessMarkers();
+    if (answerMarker) map.removeLayer(answerMarker);
+    answerMarker = L.circleMarker([stage.target.lat, stage.target.lng], {
+      radius: 10,
+      color: '#ffffff',
+      weight: 3,
+      fillColor: '#45b9e8',
+      fillOpacity: 1
+    }).addTo(map);
+
+    twoPlayerAnswerLines.forEach(line => { if (line) map.removeLayer(line); });
+    twoPlayerAnswerLines = [
+      L.polyline(greatCirclePoints(first, stage.target), {
+        weight: 3, color: '#20bfc0', opacity: 0.96, dashArray: '7 5'
+      }).addTo(map),
+      L.polyline(greatCirclePoints(second, stage.target), {
+        weight: 3, color: '#f2a94b', opacity: 0.96, dashArray: '7 5'
+      }).addTo(map)
+    ];
+
+    const distance1 = Core.distanceKm(first, stage.target);
+    const distance2 = Core.distanceKm(second, stage.target);
+    const points1 = Number(twoPlayerRoundPoints[1]) || 0;
+    const points2 = Number(twoPlayerRoundPoints[2]) || 0;
+    const winner = points1 === points2 ? 'این مرحله مساوی شد!' :
+      points1 > points2 ? 'برنده این مرحله: بازیکن اول' : 'برنده این مرحله: بازیکن دوم';
+
+    $('earned-points').textContent = fa(points1 + points2);
+    $('total-earned-score').textContent = fa(twoPlayerScores[1] + twoPlayerScores[2]);
+    $('result-total-label').textContent = 'مجموع امتیاز دو بازیکن';
+    $('result-title').textContent = winner;
+    $('result-note').textContent = 'مکان واقعی: ' + stage.name + '، ' + stage.city + '، ' + stage.country +
+      '. خط فیروزه‌ای حدس بازیکن اول و خط طلایی حدس بازیکن دوم است.';
+    $('player-1-distance').textContent = Core.formatDistance(distance1);
+    $('player-2-distance').textContent = Core.formatDistance(distance2);
+    $('player-1-points').textContent = fa(points1) + ' امتیاز';
+    $('player-2-points').textContent = fa(points2) + ' امتیاز';
+    $('result-metrics').classList.add('is-hidden');
+    $('result-stars').classList.add('is-hidden');
+    $('two-player-result').classList.remove('is-hidden');
+    $('run-score').textContent = fa(twoPlayerScores[1] + twoPlayerScores[2]);
+    $('map-instruction').textContent = 'هر دو حدس ثبت شد؛ نتیجه دو بازیکن نمایش داده می‌شود.';
+    $('confirm-guess').classList.add('is-hidden');
+
+    const bounds = L.latLngBounds([
+      [first.lat, first.lng],
+      [second.lat, second.lng],
+      [stage.target.lat, stage.target.lng]
+    ]);
+    map.fitBounds(bounds.pad(0.2), { maxZoom: 12 });
+    $('next-stage').querySelector('span').textContent =
+      currentStageIndex === stages.length - 1 ? 'دیدن نتیجه نهایی' : 'مرحله بعدی';
+    $('result-overlay').classList.remove('is-hidden');
+    updateTwoPlayerControls();
+  }
+
+  function completeTwoPlayerRound() {
+    if (!twoPlayerMode || stageAnswered ||
+        !twoPlayerRoundGuesses[1] || !twoPlayerRoundGuesses[2]) return;
+    const target = currentStage().target;
+    const distance1 = Core.distanceKm(twoPlayerRoundGuesses[1], target);
+    const distance2 = Core.distanceKm(twoPlayerRoundGuesses[2], target);
+    const points1 = Core.scoreFromDistance(distance1);
+    const points2 = Core.scoreFromDistance(distance2);
+
+    twoPlayerRoundPoints = { 1: points1, 2: points2 };
+    twoPlayerScores[1] += points1;
+    twoPlayerScores[2] += points2;
+    runScore = twoPlayerScores[1] + twoPlayerScores[2];
+    stageAnswered = true;
+
+    const recordPoints = Math.max(points1, points2);
+    const recordDistance = points1 >= points2 ? distance1 : distance2;
+    const records = readStageRecords();
+    const previous = records[currentStage().id];
+    if (!previous || recordPoints > Number(previous.points || 0)) {
+      records[currentStage().id] = {
+        points: recordPoints,
+        distanceKm: recordDistance,
+        stars: stageStars(recordPoints),
+        updatedAt: Date.now()
+      };
+      try { localStorage.setItem(STAGE_RECORDS_STORAGE, JSON.stringify(records)); } catch (_) {}
+    }
+
+    const previousRun = Number(localStorage.getItem(BEST_RUN_STORAGE) || 0);
+    if (runScore > previousRun) localStorage.setItem(BEST_RUN_STORAGE, String(runScore));
+    updateBestScore();
+    saveProgress();
+    showTwoPlayerRoundResult();
+    setStatus('هر دو حدس ثبت شد؛ امتیازها محاسبه شدند.', 'success');
   }
 
   function openResult() {
+    if (twoPlayerMode) {
+      completeTwoPlayerRound();
+      return;
+    }
     if (!selectedGuess || stageAnswered) return;
     const stage = currentStage();
     const distance = Core.distanceKm(selectedGuess, stage.target);
     const points = Core.scoreFromDistance(distance);
     stageAnswered = true;
+    runScore += points;
 
-    if (twoPlayerMode) {
-      twoPlayerRoundPoints[twoPlayerTurn] = points;
-      twoPlayerRoundGuesses[twoPlayerTurn] = { lat: selectedGuess.lat, lng: selectedGuess.lng };
-      twoPlayerScores[twoPlayerTurn] += points;
-      runScore = twoPlayerScores[1] + twoPlayerScores[2];
-    } else {
-      runScore += points;
-    }
-
-    const recordPoints = twoPlayerMode
-      ? Math.max(twoPlayerRoundPoints[1] || 0, twoPlayerRoundPoints[2] || 0)
-      : points;
     const records = readStageRecords();
     const previous = records[stage.id];
-    if (!previous || recordPoints > Number(previous.points || 0)) {
-      records[stage.id] = { points: recordPoints, distanceKm: distance, stars: stageStars(recordPoints), updatedAt: Date.now() };
+    if (!previous || points > Number(previous.points || 0)) {
+      records[stage.id] = {
+        points: points,
+        distanceKm: distance,
+        stars: stageStars(points),
+        updatedAt: Date.now()
+      };
       try { localStorage.setItem(STAGE_RECORDS_STORAGE, JSON.stringify(records)); } catch (_) {}
     }
-    $('result-stars').textContent = '★'.repeat(stageStars(points)) + '☆'.repeat(3-stageStars(points));
+    $('result-stars').textContent = '★'.repeat(stageStars(points)) + '☆'.repeat(3 - stageStars(points));
     $('result-stars').setAttribute('aria-label', stageStars(points) + ' ستاره از ۳');
 
     const previousRun = Number(localStorage.getItem(BEST_RUN_STORAGE) || 0);
@@ -569,7 +734,7 @@
     updateBestScore();
     saveProgress();
     presentResult(points, distance);
-    setStatus(twoPlayerMode ? ('امتیاز بازیکن ' + fa(twoPlayerTurn) + ' ثبت شد.') : 'پاسخ ثبت شد؛ حالا نتیجه مرحله را ببین.', 'success');
+    setStatus('پاسخ ثبت شد؛ حالا نتیجه مرحله را ببین.', 'success');
   }
 
   function finishGame() {
@@ -588,23 +753,7 @@
   }
 
   function nextStage() {
-    if (twoPlayerMode && twoPlayerTurn === 1) {
-      twoPlayerTurn = 2;
-      updateTwoPlayerControls();
-      stageAnswered = false;
-      clearMapOverlays();
-      $('result-overlay').classList.add('is-hidden');
-      $('confirm-guess').classList.add('is-hidden');
-      $('map-instruction').textContent = 'نوبت بازیکن دوم؛ حدس خود را روی نقشه ثبت کن.';
-      if (map) {
-        map.setView([20, 0], 2, { animate: false });
-        setTimeout(() => map.invalidateSize(), 120);
-      }
-      saveProgress();
-      setStatus('نوبت بازیکن دوم است؛ حدس بازیکن اول پاک شد.', 'success');
-      return;
-    }
-
+    if (!stageAnswered) return;
     if (currentStageIndex >= stages.length - 1) {
       finishGame();
       return;
@@ -616,7 +765,8 @@
       updateTwoPlayerControls();
     }
     beginStage(currentStageIndex + 1);
-    setStatus('مرحله بعد آماده است. محل را روی نقشه حدس بزن.');
+    setStatus('مرحله بعد آماده است. ' +
+      (twoPlayerMode ? 'لمس اول برای بازیکن اول و لمس دوم برای بازیکن دوم.' : 'محل را روی نقشه حدس بزن.'));
   }
 
   function restartGame() {
@@ -660,18 +810,23 @@
         runScore = Number(saved.score) || 0;
         scoreBeforeStage = Number(saved.scoreBeforeStage) || 0;
         beginStage(saved.stageIndex);
-        if (saved.answered && saved.guess && Number.isFinite(saved.guess.lat) && Number.isFinite(saved.guess.lng)) {
-          selectedGuess = saved.guess;
-          if (twoPlayerMode) {
+        if (twoPlayerMode) {
+          drawTwoPlayerGuessMarkers();
+          if (saved.answered && twoPlayerRoundGuesses[1] && twoPlayerRoundGuesses[2]) {
             stageAnswered = true;
-            const distance = Core.distanceKm(selectedGuess, currentStage().target);
-            const points = Number(twoPlayerRoundPoints[twoPlayerTurn]);
-            presentResult(Number.isFinite(points) ? points : Core.scoreFromDistance(distance), distance);
+            showTwoPlayerRoundResult();
             saveProgress();
           } else {
-            runScore = scoreBeforeStage;
-            openResult();
+            stageAnswered = false;
+            $('map-instruction').textContent = twoPlayerRoundGuesses[1]
+              ? 'حدس بازیکن اول ذخیره شده؛ بازیکن دوم لمس کند.'
+              : 'لمس اول برای بازیکن اول؛ لمس دوم برای بازیکن دوم.';
           }
+        } else if (saved.answered && saved.guess &&
+                   Number.isFinite(saved.guess.lat) && Number.isFinite(saved.guess.lng)) {
+          selectedGuess = saved.guess;
+          runScore = scoreBeforeStage;
+          openResult();
         }
         updateTwoPlayerControls();
         setStatus('بازی از مرحله ' + fa(saved.stageIndex + 1) + ' ادامه پیدا کرد.', 'success');
@@ -695,9 +850,21 @@
     if (button) button.textContent = twoPlayerMode ? 'بازگشت به بازی تک‌نفره' : 'فعال‌کردن بازی دونفره';
     const indicator = $('two-player-turn-indicator');
     if (indicator) {
+      const first = !!twoPlayerRoundGuesses[1];
+      const second = !!twoPlayerRoundGuesses[2];
       indicator.classList.toggle('is-hidden', !twoPlayerMode);
-      indicator.textContent = twoPlayerMode ? ('نوبت بازیکن ' + fa(twoPlayerTurn)) : '';
+      indicator.textContent = !twoPlayerMode ? '' :
+        (!first ? 'لمس اول · بازیکن ۱' : !second ? 'لمس دوم · بازیکن ۲' : 'هر دو حدس ثبت شد');
     }
+  }
+
+  function applyGameTheme(id) {
+    const selected = Object.prototype.hasOwnProperty.call(GAME_THEMES, id) ? id : 'original';
+    document.documentElement.setAttribute('data-game-theme', selected);
+    try { localStorage.setItem(GAME_THEME_STORAGE, selected); } catch (_) {}
+    document.querySelectorAll('[data-game-theme-choice]').forEach(button => {
+      button.setAttribute('aria-pressed', button.getAttribute('data-game-theme-choice') === selected ? 'true' : 'false');
+    });
   }
 
   function toggleTwoPlayerMode() {
@@ -739,6 +906,13 @@
     $('exit-button').addEventListener('click', requestGameExit);
     $('menu-resume').addEventListener('click', closeGameMenu);
     $('menu-two-player').addEventListener('click', toggleTwoPlayerMode);
+    $('theme-grid').addEventListener('click', event => {
+      const choice = event.target.closest('[data-game-theme-choice]');
+      if (!choice) return;
+      const themeId = choice.getAttribute('data-game-theme-choice');
+      applyGameTheme(themeId);
+      setStatus('تم «' + GAME_THEMES[themeId] + '» فعال شد.', 'success');
+    });
     $('menu-stages').addEventListener('click', openStageOverview);
     $('stage-overview-close').addEventListener('click', () => $('stage-overview-overlay').classList.add('is-hidden'));
     const overviewDialog = document.querySelector('.stage-overview-dialog');
@@ -784,6 +958,9 @@
     }
     $('stage-count').textContent = fa(stages.length);
     updateBestScore();
+    let savedTheme = 'original';
+    try { savedTheme = localStorage.getItem(GAME_THEME_STORAGE) || 'original'; } catch (_) {}
+    applyGameTheme(savedTheme);
     updateTwoPlayerControls();
     $('confirm-guess').addEventListener('click', openResult);
     $('next-stage').addEventListener('click', nextStage);

@@ -193,6 +193,56 @@ test('launcher artwork is padded to remain completely visible under round Androi
 
 
 test('game menu options are Persian and contain a working two-player mode switch', () => {
+  for (const text of ['منوی بازی', 'ادامه بازی', 'فعال‌کردن بازی دونفره', 'نمای کلی مراحل', 'شروع دوباره', 'خروج از بازی', 'رنگ‌بندی و تم بازی']) {
+    assert.ok(html.includes(text), 'missing Persian menu text: ' + text);
+  }
+  assert.ok(html.includes('id="menu-two-player"'));
+  assert.ok(html.includes('id="result-total-label"'));
+  assert.ok(html.includes('>منو</button>'));
+  assert.ok(html.includes('>خروج</button>'));
+  assert.ok(app.includes("function toggleTwoPlayerMode()"));
+  assert.ok(app.includes("$('menu-two-player').addEventListener('click', toggleTwoPlayerMode)"));
+  assert.ok(css.includes('.two-player-turn-indicator'));
+});
+
+test('two-player mode records the first and second map taps before showing one shared result', () => {
+  assert.ok(app.includes('twoPlayerGuessMarkers'));
+  assert.ok(app.includes('const player = twoPlayerTurn === 2 && twoPlayerRoundGuesses[1] ? 2 : 1'));
+  assert.ok(app.includes('twoPlayerRoundGuesses[player] = guess'));
+  assert.ok(app.includes("if (player === 1)"));
+  assert.ok(app.includes("twoPlayerTurn = 2"));
+  assert.ok(app.includes('completeTwoPlayerRound();'));
+  assert.ok(app.includes('function showTwoPlayerRoundResult()'));
+  assert.ok(app.includes('player-1-distance'));
+  assert.ok(app.includes('player-2-distance'));
+  assert.ok(app.includes('بازیکن اول'));
+  assert.ok(app.includes('بازیکن دوم'));
+  assert.ok(app.includes('twoPlayerRoundPoints = { 1: points1, 2: points2 }'));
+  assert.ok(app.includes('twoPlayerScores[1] += points1'));
+  assert.ok(app.includes('twoPlayerScores[2] += points2'));
+  assert.ok(app.includes('if (!stageAnswered) return'));
+});
+
+test('the eight MiladGeo theme palettes are available, selectable and persistent', () => {
+  for (const id of ['original', 'green', 'sky', 'silver', 'graphiteMarble', 'muddyGreen', 'digital', 'white']) {
+    assert.ok(html.includes('data-game-theme-choice="' + id + '"'), 'missing theme option: ' + id);
+    assert.ok(app.includes(id), 'missing theme definition: ' + id);
+  }
+  assert.ok(app.includes("GAME_THEME_STORAGE = 'geopin3d.theme.v1'"));
+  assert.ok(app.includes('function applyGameTheme(id)'));
+  assert.ok(app.includes("localStorage.setItem(GAME_THEME_STORAGE, selected)"));
+  assert.ok(css.includes(':root[data-game-theme="digital"]'));
+  assert.ok(css.includes('.theme-swatch[data-preview="digital"]'));
+});
+
+test('two-player round totals remain separate and reset only when the next stage begins', () => {
+  assert.ok(app.includes('twoPlayerScores = { 1: 0, 2: 0 }'));
+  assert.ok(app.includes('twoPlayerRoundPoints = { 1: null, 2: null }'));
+  assert.ok(app.includes('twoPlayerRoundGuesses = { 1: null, 2: null }'));
+  assert.ok(app.includes("twoPlayerScores[1] + twoPlayerScores[2]"));
+  assert.ok(app.includes('twoPlayerAnswerLines'));
+});
+
   for (const text of ['منوی بازی', 'ادامه بازی', 'فعال‌کردن بازی دونفره', 'نمای کلی مراحل', 'شروع دوباره', 'خروج از بازی']) {
     assert.ok(html.includes(text), 'missing Persian menu text: ' + text);
   }
