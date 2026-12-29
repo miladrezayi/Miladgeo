@@ -7,6 +7,12 @@ on:
     paths:
       - 'GeoPin3D/**'
       - '.github/workflows/geopin3d-apk.yml'
+  pull_request:
+    branches:
+      - feature/geopin-3d-mvp
+    paths:
+      - 'GeoPin3D/**'
+      - '.github/workflows/geopin3d-apk.yml'
   workflow_dispatch:
 
 permissions:
