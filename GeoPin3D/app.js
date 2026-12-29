@@ -9,6 +9,7 @@
   let map = null;
   let viewer = null;
   let buildings = null;
+  let buildingsAvailable = false;
   let guessMarker = null;
   let answerMarker = null;
   let answerLine = null;
@@ -126,12 +127,16 @@
       });
       viewer.scene.primitives.add(tiles);
       buildings = tiles;
+      buildingsAvailable = true;
       tiles.errorEvent.addEventListener(error => {
         console.warn('GeoPin buildings tile error:', error);
+        buildingsAvailable = false;
         setStatus('سرویس ساختمان‌های سه‌بعدی موقتاً پاسخ نداد؛ بعداً دوباره تلاش کن.', 'warning');
       });
     } catch (error) {
       console.warn('GeoPin buildings fallback:', error);
+      buildings = null;
+      buildingsAvailable = false;
       showSceneMessage('مدل ساختمان‌ها فعلاً در دسترس نیست.', 'اتصال اینترنت را بررسی کن یا چند لحظه بعد دوباره تلاش کن.');
       setStatus('کره و نقشه بارگذاری شدند، اما سرویس ساختمان‌های سه‌بعدی پاسخ نداد.', 'warning');
     }
@@ -242,16 +247,14 @@
       fillColor: '#38d4cb',
       fillOpacity: 1
     }).addTo(map);
-    answerLine = L.polyline(greatCirclePoints(selectedGuess, stage.target), {
+    const answerPath = greatCirclePoints(selectedGuess, stage.target);
+    answerLine = L.polyline(answerPath, {
       weight: 3,
       color: '#f5c36b',
       opacity: 0.95
     }).addTo(map);
 
-    const bounds = L.latLngBounds(
-      [selectedGuess.lat, selectedGuess.lng],
-      [stage.target.lat, stage.target.lng]
-    );
+    const bounds = L.latLngBounds(answerPath);
     if (distance < 0.5) map.setView([stage.target.lat, stage.target.lng], 13);
     else map.fitBounds(bounds.pad(0.22), { maxZoom: 12 });
 
@@ -300,9 +303,12 @@
       if (!globeReady) {
         showSceneMessage('نمای سه‌بعدی بارگذاری نشد.', 'بازی نقشه‌ای قابل اجراست؛ اتصال اینترنت را بررسی کن.');
         setStatus('نقشه آماده است؛ اتصال نمای سه‌بعدی با خطا روبه‌رو شد.', 'warning');
-      } else {
+      } else if (buildingsAvailable) {
         hideSceneMessage();
         setStatus('دنیای سه‌بعدی آماده است؛ مرحله اول شروع شد.', 'success');
+      } else {
+        showSceneMessage('مدل ساختمان‌ها در دسترس نیست.', 'بازی آماده است، اما ممکن است فقط کره زمین و نقشه پایه را ببینی.');
+        setStatus('بازی آماده است؛ سرویس ساختمان‌های سه‌بعدی هنوز پاسخ نداده است.', 'warning');
       }
       beginStage(0);
       $('restart-button').disabled = false;
