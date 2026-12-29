@@ -21,7 +21,7 @@
     { id: 18, name: "میدان جمهوری", country: "فرانسه", city: "پاریس", target: { lat: 48.8674, lng: 2.3636 }, heading: 302, pitch: -48, height: 1800, difficulty: "متوسط" },
     { id: 19, name: "برج سی‌ان", country: "کانادا", city: "تورنتو", target: { lat: 43.6426, lng: -79.3871 }, heading: 4, pitch: -48, height: 1800, difficulty: "متوسط" },
     { id: 20, name: "برج‌های پتروناس", country: "مالزی", city: "کوالالامپور", target: { lat: 3.1579, lng: 101.7116 }, heading: 333, pitch: -48, height: 1800, difficulty: "متوسط" },
-    { id: 21, name: "بندر ویکتوریا", country: "چین", city: "هنگ‌کنگ", target: { lat: 22.3193, lng: 114.1694 }, heading: 298, pitch: -48, height: 2520, difficulty: "متوسط" },
+    { id: 21, name: "بندر ویکتوریا", country: "چین", city: "هنگ‌کنگ", target: { lat: 22.293214, lng: 114.172475 }, heading: 298, pitch: -48, height: 2520, difficulty: "متوسط" },
     { id: 22, name: "مارینا بی", country: "سنگاپور", city: "سنگاپور", target: { lat: 1.2834, lng: 103.8607 }, heading: 345, pitch: -48, height: 1800, difficulty: "متوسط" },
     { id: 23, name: "باند", country: "چین", city: "شانگهای", target: { lat: 31.24033, lng: 121.48604 }, heading: 220, pitch: -48, height: 1800, difficulty: "متوسط" },
     { id: 24, name: "خیابان دوتونبوری", country: "ژاپن", city: "اوساکا", target: { lat: 34.6687, lng: 135.5013 }, heading: 267, pitch: -48, height: 1980, difficulty: "متوسط" },
