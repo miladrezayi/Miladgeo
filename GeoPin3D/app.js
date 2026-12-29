@@ -137,7 +137,7 @@
       tiles.errorEvent.addEventListener(error => {
         console.warn('GeoPin buildings tile error:', error);
         buildingsAvailable = false;
-        const reason = String(error && (error.message || error) || '').replace(/\\s+/g, ' ').slice(0, 150);
+        const reason = String(error && (error.message || error) || '').replace(/\s+/g, ' ').slice(0, 150);
         showSceneMessage('دریافت مدل ساختمان‌ها متوقف شد.', reason || 'سرویس سه‌بعدی پاسخ نداد.');
         setStatus('بارگذاری مدل سه‌بعدی با خطا روبه‌رو شد.', 'warning');
       });
@@ -145,7 +145,7 @@
       console.warn('GeoPin buildings fallback:', error);
       buildings = null;
       buildingsAvailable = false;
-      const reason = String(error && (error.message || error) || '').replace(/\\s+/g, ' ').slice(0, 150);
+      const reason = String(error && (error.message || error) || '').replace(/\s+/g, ' ').slice(0, 150);
       showSceneMessage('مدل ساختمان‌ها بارگذاری نشد.', reason || 'اتصال به سرویس سه‌بعدی برقرار نشد.');
       setStatus('نقشه پایه آماده است؛ بارگذاری ساختمان‌های سه‌بعدی ناموفق بود.', 'warning');
     }
