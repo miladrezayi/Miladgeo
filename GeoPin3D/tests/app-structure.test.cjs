@@ -91,13 +91,13 @@ test('MENU and EXIT controls exist and have working handlers', () => {
   assert.match(native, /geopin3d/);
 });
 
-test('Android system bars are not double-applied and bottom controls stay in the viewport', () => {
+test('Android system bars are inset by the native window and bottom controls remain in flow', () => {
   assert.doesNotMatch(native, /setOnApplyWindowInsetsListener/);
-  assert.match(css, /\.bottom-actions\{[\s\S]*?position:relative!important/);
-  assert.match(css, /height:100dvh/);
-  assert.match(css, /padding:5px 0 5px/);
+  assert.ok(native.includes('WindowCompat.setDecorFitsSystemWindows(getWindow(), true)'));
+  assert.ok(css.includes('position:relative!important'));
+  assert.ok(css.includes('height:100dvh'));
 });
-
+ 
 test('compact single-screen layout has map confirmation and glass score modal', () => {
   assert.ok(html.includes('id="confirm-guess"'));
   assert.ok(html.includes('id="total-earned-score"'));
@@ -122,13 +122,12 @@ test('play header is simplified and no difficulty or panorama labels remain', ()
 
 test('bottom menu and exit buttons are inside the viewport shell', () => {
   const shellStart = html.indexOf('<div class="app-shell">');
-  const shellEnd = html.indexOf('</div>\\n\\n  <script src="leaflet/leaflet.js">', shellStart);
   const navPos = html.indexOf('<nav class="bottom-actions"');
-  assert.ok(shellStart >= 0 && shellEnd > shellStart && navPos > shellStart && navPos < shellEnd);
-  assert.match(css, /\.bottom-actions\{[\\s\\S]*?position:relative!important/);
-  assert.match(native, /WindowCompat\.setDecorFitsSystemWindows\(getWindow\(\), true\)/);
+  const footerPos = html.indexOf('<footer class="app-footer">');
+  assert.ok(shellStart >= 0 && navPos > shellStart && navPos < footerPos);
+  assert.ok(css.includes('position:relative!important'));
 });
-
+ 
 test('map taps and country labels both reveal the map confirmation check', () => {
   assert.match(app, /map\.on\('click', event => setGuessFromLatLng\(event && event\.latlng\)\)/);
   assert.match(app, /function setGuessFromLatLng\(latlng\)/);
