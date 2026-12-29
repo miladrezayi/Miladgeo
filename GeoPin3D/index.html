@@ -31,7 +31,7 @@
           <div>
             <h1>مرحله <strong id="stage-number">۱</strong> <small>از <span id="stage-count">۲۰۰</span></small></h1>
           </div>
-          <div class="score-pill"><span>امتیاز این بازی</span><strong id="run-score">۰</strong></div>
+          <div class="score-pill"><span>امتیاز این بازی</span><strong id="run-score">۰</strong></div><span id="two-player-turn-indicator" class="two-player-turn-indicator is-hidden"></span>
         </div>
         <div class="progress-track"><div id="progress-bar"></div></div>
 
@@ -90,16 +90,16 @@
   </div>
   <div id="stage-overview-overlay" class="stage-overview-overlay is-hidden">
     <section class="stage-overview-dialog" role="dialog" aria-modal="true" aria-labelledby="stage-overview-title">
-      <header class="stage-overview-header"><div><span class="section-kicker">GEO PIN 3D</span><h2 id="stage-overview-title">STAGE OVERVIEW</h2><p>۲۰۰ مرحله · هر صفحه ۳۰ مرحله</p></div><button id="stage-overview-close" class="overview-close" type="button" aria-label="بستن">×</button></header>
+      <header class="stage-overview-header"><div><span class="section-kicker">GEO PIN 3D</span><h2 id="stage-overview-title">نمای کلی مراحل</h2><p>۲۰۰ مرحله · هر صفحه ۳۰ مرحله</p></div><button id="stage-overview-close" class="overview-close" type="button" aria-label="بستن">×</button></header>
       <div class="stage-legend"><span>★★★ سه ستاره</span><span>★★☆ دو ستاره</span><span>★☆☆ یک ستاره</span><span>🔒 قفل</span></div>
       <div id="stage-grid" class="stage-grid" aria-live="polite"></div>
       <div class="stage-swipe-hint">برای تغییر صفحه، به چپ یا راست بکشید</div>
       <footer class="stage-overview-footer"><button id="stage-page-prev" type="button">قبلی</button><strong id="stage-page-label">۱ / ۷</strong><button id="stage-page-next" type="button">بعدی</button></footer>
     </section>
   </div>
-  <nav class="bottom-actions" aria-label="Game navigation">
-    <button id="menu-button" class="bottom-action-btn menu-action" type="button">MENU</button>
-    <button id="exit-button" class="bottom-action-btn exit-action" type="button">EXIT</button>
+  <nav class="bottom-actions" aria-label="ناوبری بازی">
+    <button id="menu-button" class="bottom-action-btn menu-action" type="button">منو</button>
+    <button id="exit-button" class="bottom-action-btn exit-action" type="button">خروج</button>
   </nav>
 
     <footer class="app-footer"><span>GeoPin 3D</span><span>بازی مستقل جغرافیایی</span><span>نیازمند اینترنت · بدون ثبت‌نام و کلید API</span></footer>
@@ -108,11 +108,12 @@
   <div id="game-menu-overlay" class="game-menu-overlay is-hidden">
     <section class="game-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="game-menu-title">
       <span class="section-kicker">GEOPIN 3D</span>
-      <h2 id="game-menu-title">GAME MENU</h2>
-      <button id="menu-resume" class="primary-button menu-dialog-button" type="button"><span>CONTINUE GAME</span><b>▶</b></button>
-      <button id="menu-stages" class="secondary-button menu-dialog-button" type="button">STAGE OVERVIEW</button>
-      <button id="menu-restart" class="secondary-button menu-dialog-button" type="button">RESTART GAME</button>
-      <button id="menu-exit" class="secondary-button menu-dialog-button exit-menu-button" type="button">EXIT GAME</button>
+      <h2 id="game-menu-title">منوی بازی</h2>
+      <button id="menu-resume" class="primary-button menu-dialog-button" type="button"><span>ادامه بازی</span><b>▶</b></button>
+      <button id="menu-two-player" class="secondary-button menu-dialog-button two-player-menu-button" type="button">فعال‌کردن بازی دونفره</button>
+      <button id="menu-stages" class="secondary-button menu-dialog-button" type="button">نمای کلی مراحل</button>
+      <button id="menu-restart" class="secondary-button menu-dialog-button" type="button">شروع دوباره</button>
+      <button id="menu-exit" class="secondary-button menu-dialog-button exit-menu-button" type="button">خروج از بازی</button>
     </section>
   </div>
 
