@@ -462,6 +462,9 @@
           twoPlayerTurn = 1;
           twoPlayerRoundPoints = { 1: null, 2: null };
           twoPlayerRoundGuesses = { 1: null, 2: null };
+        } else {
+          runScore = 0;
+          scoreBeforeStage = 0;
         }
         beginStage(index);
         setStatus('مرحله ' + fa(stage.id) + ' انتخاب شد.', 'success');
