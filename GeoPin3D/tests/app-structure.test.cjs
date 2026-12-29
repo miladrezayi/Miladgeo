@@ -63,3 +63,11 @@ test('stage progress and score are persisted and restored after reopening', () =
   assert.ok(app.includes('beginStage(saved.stageIndex)'));
   assert.ok(app.includes('saved.answered && saved.guess'));
 });
+
+
+test('the game includes the full anonymous destination set and expanded stages', () => {
+  const stages = require(path.join(base, 'stages.js'));
+  assert.equal(stages.length, 37);
+  assert.ok(stages.every(stage => stage.target && Number.isFinite(stage.target.lat) && Number.isFinite(stage.target.lng)));
+  assert.doesNotMatch(html, /intro-line|country-picker-row|map-disclaimer/);
+});
