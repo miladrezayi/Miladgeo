@@ -74,3 +74,153 @@
   .bottom-actions{gap:8px;padding-left:12px;padding-right:12px}
   .bottom-action-btn{min-height:44px;font-size:11px}
 }
+
+
+/* GeoPin 3D neon violet / magenta compact game layout */
+:root{
+ color-scheme:dark;--bg:#160b22;--panel:#24102f;--panel-2:#32133f;
+ --line:rgba(255,112,184,.22);--text:#fff3fb;--muted:#c09bb9;
+ --cyan:#ff5aa8;--cyan-2:#c13cff;--gold:#ffcf7a;--green:#ff79bc;
+ --danger:#ff547d;--shadow:0 14px 38px rgba(0,0,0,.38)
+}
+html,body{width:100%;height:100%;min-height:0;overflow:hidden;background:#160b22}
+body{
+ background:radial-gradient(ellipse at 12% 0%,rgba(194,42,255,.35),transparent 43%),
+ radial-gradient(ellipse at 90% 24%,rgba(255,45,119,.30),transparent 42%),
+ linear-gradient(135deg,#170b28 0%,#281039 48%,#3a102d 100%);
+}
+.app-shell{height:100dvh;min-height:0;display:flex;flex-direction:column;padding-bottom:58px;overflow:hidden}
+.topbar{height:54px;min-height:54px;border-color:rgba(255,110,180,.2)}
+.brand-mark{border-color:rgba(255,82,165,.7);background:linear-gradient(140deg,rgba(190,53,255,.32),rgba(255,54,126,.2));box-shadow:0 0 24px rgba(231,64,175,.18)}
+.brand-mark:before,.brand-mark:after,.brand-mark span{border-color:#ff65ad}
+.brand em{color:#ff5aa8}
+.record-chip{background:rgba(49,18,58,.72);border-color:var(--line)}
+.icon-button{background:#32153e;border-color:var(--line);color:#ffe5f3}
+.game-screen{flex:1;min-height:0;overflow:hidden;padding:8px 0 0;display:flex;flex-direction:column}
+.game-heading{min-height:45px;margin:0 0 5px;flex-shrink:0}
+.game-heading h1{font-size:21px;margin:2px 0 0}
+.game-heading h1 strong{color:#ff63ad}
+.section-kicker{color:#ff75b9}
+.difficulty-chip{font-size:9px;padding:2px 8px;margin-top:2px}
+.score-pill{padding:4px 10px;min-width:92px;background:rgba(255,75,157,.12);border-color:rgba(255,102,176,.32)}
+.score-pill strong{color:#ffd0e8;font-size:16px}
+.progress-track{height:4px;flex-shrink:0;margin:0 0 7px;background:rgba(255,255,255,.12)}
+.progress-track div{background:linear-gradient(90deg,#a83cff,#ff3988)}
+.play-grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:7px;overflow:hidden}
+.visual-card,.map-card{
+ position:relative;min-height:0;padding:7px 9px 8px;border-radius:13px;
+ background:linear-gradient(135deg,rgba(70,29,83,.78),rgba(50,18,58,.78));
+ border:1px solid rgba(255,116,188,.25);box-shadow:0 7px 22px rgba(0,0,0,.2);
+ display:flex;flex-direction:column;overflow:hidden
+}
+.card-heading{min-height:24px;margin:0 0 5px;flex-shrink:0}
+.card-heading>div{gap:7px}
+.step-index{height:23px;min-width:27px;border-radius:7px;background:rgba(207,65,255,.18);color:#ff85c4;font-size:9px}
+.card-heading h2{font-size:11px;color:#fff0f8}
+.live-tag,.map-tag{padding:4px 7px;font-size:8px;background:rgba(255,76,155,.10);border-color:rgba(255,125,190,.22);color:#ffd1e7}
+.scene-frame,.guess-map{height:auto;min-height:0;flex:1;border-radius:9px;border-color:rgba(255,122,188,.2)}
+.scene-frame{background:#271031}
+.guess-map{background:#2b153b}
+#guess-map{touch-action:pan-x pan-y}
+.map-instruction,.submit-button,.map-disclaimer{display:none!important}
+.map-card{padding-bottom:8px}
+.map-confirm-button{
+ position:absolute;z-index:800;right:17px;bottom:16px;width:44px;height:44px;
+ border-radius:50%;border:2px solid rgba(255,255,255,.95);
+ background:linear-gradient(145deg,#ff65b2,#c52cff);color:#fff;
+ font-size:27px;font-weight:900;line-height:1;box-shadow:0 5px 22px rgba(236,48,157,.5);
+}
+.map-confirm-button.is-hidden{display:none!important}
+.app-footer,.game-status{display:none!important}
+.bottom-actions{
+ bottom:0;z-index:1500;gap:8px;padding:5px 12px max(5px,env(safe-area-inset-bottom));
+ background:linear-gradient(180deg,rgba(29,10,39,.45),rgba(20,7,29,.98));
+ border-color:rgba(255,105,178,.2);backdrop-filter:blur(16px)
+}
+.bottom-action-btn{min-height:42px;border-color:rgba(255,111,182,.4);background:#32133f;color:#ffeafa}
+.bottom-action-btn.menu-action{background:linear-gradient(100deg,#a62cff,#ff4c9a);color:#fff}
+.bottom-action-btn.exit-action{border-color:rgba(255,84,125,.5);color:#ffd1df;background:rgba(91,17,53,.94)}
+.result-card{
+ position:fixed;inset:0;z-index:1800;margin:0;padding:0;border:0;border-radius:0;
+ display:flex;align-items:center;justify-content:center;flex-direction:column;
+ background:rgba(14,5,23,.72);backdrop-filter:blur(12px);box-shadow:none
+}
+.result-card:not(.is-hidden){display:flex!important}
+.result-card:before{
+ content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 35%,rgba(205,58,255,.17),transparent 65%);
+}
+.result-card>*{position:relative}
+.result-card .result-top,.result-card .result-total,.result-card .result-metrics,
+.result-card .result-note,.result-card #next-stage{width:min(88vw,390px)}
+.result-card .result-top{padding:18px 18px 10px;border:1px solid rgba(255,139,206,.4);border-bottom:0;border-radius:22px 22px 0 0;background:linear-gradient(135deg,rgba(103,40,125,.84),rgba(78,21,77,.78));backdrop-filter:blur(26px)}
+.result-card .result-top h2{font-size:18px}
+.result-card .earned-points{background:rgba(255,86,166,.16);border-color:rgba(255,139,206,.36)}
+.result-card .earned-points strong{color:#ffd0e8}
+.result-total{
+ display:flex;justify-content:space-between;align-items:center;padding:9px 18px;
+ background:rgba(75,25,88,.82);border-left:1px solid rgba(255,139,206,.4);
+ border-right:1px solid rgba(255,139,206,.4);color:#f7d9ec;font-size:11px
+}
+.result-total strong{font-size:18px;color:#ffcae4}
+.result-card .result-metrics{
+ margin:0;padding:7px 12px;gap:6px;background:rgba(62,22,76,.84);
+ border-left:1px solid rgba(255,139,206,.4);border-right:1px solid rgba(255,139,206,.4)
+}
+.result-card .result-metrics div{padding:8px 6px;background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}
+.result-card .result-metrics span{font-size:8px}
+.result-card .result-metrics strong{font-size:11px;color:#fff}
+.result-card .result-note{
+ margin:0;padding:5px 18px 12px;background:rgba(62,22,76,.84);
+ border-left:1px solid rgba(255,139,206,.4);border-right:1px solid rgba(255,139,206,.4);
+ color:#f1d3e8;font-size:10px
+}
+.result-card #next-stage{
+ min-height:46px;border-radius:0 0 20px 20px;padding:0 18px;
+ border:1px solid rgba(255,139,206,.4);background:linear-gradient(100deg,#a62cff,#ff438e);
+ color:#fff;box-shadow:0 15px 42px rgba(218,41,158,.26)
+}
+.finish-card{position:fixed;inset:12%;z-index:1600;overflow:auto;background:rgba(68,24,84,.94);border-color:rgba(255,118,190,.4)}
+.game-menu-overlay{background:rgba(17,5,25,.82)}
+.game-menu-dialog{background:linear-gradient(145deg,rgba(87,32,106,.96),rgba(58,15,62,.96));border-color:rgba(255,112,184,.38)}
+.secondary-button{background:rgba(255,255,255,.07);border-color:rgba(255,130,190,.25);color:#ffe6f4}
+@media(min-width:700px){
+ .app-shell{width:min(1180px,100% - 32px)}
+ .play-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .scene-frame,.guess-map{min-height:0}
+}
+@media(max-width:520px){
+ .app-shell{width:calc(100% - 14px);padding-bottom:54px}
+ .topbar{height:48px;min-height:48px}
+ .brand-mark{height:31px;width:31px}
+ .brand b{font-size:14px}
+ .brand small{font-size:9px}
+ .record-chip{padding:4px 7px}
+ .record-chip span{font-size:8px}
+ .record-chip strong{font-size:11px}
+ .icon-button{height:30px;width:30px}
+ .game-screen{padding-top:5px}
+ .game-heading{min-height:40px;margin-bottom:4px}
+ .game-heading h1{font-size:19px}
+ .score-pill{min-width:82px;padding:3px 7px}
+ .score-pill span{font-size:8px}
+ .score-pill strong{font-size:14px}
+ .progress-track{margin-bottom:5px}
+ .play-grid{gap:5px}
+ .visual-card,.map-card{padding:6px 7px}
+ .card-heading{min-height:21px;margin-bottom:4px}
+ .card-heading h2{font-size:10px}
+ .step-index{height:20px;min-width:24px}
+ .scene-frame,.guess-map{height:auto;min-height:0}
+ .map-confirm-button{width:40px;height:40px;right:13px;bottom:12px}
+ .bottom-actions{gap:6px;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
+ .bottom-action-btn{min-height:39px;font-size:10px}
+ .result-card .result-top,.result-card .result-total,.result-card .result-metrics,.result-card .result-note,.result-card #next-stage{width:min(91vw,370px)}
+}
+@media(max-height:650px){
+ .topbar{height:42px;min-height:42px}
+ .game-heading{min-height:34px}
+ .game-heading h1{font-size:17px}
+ .card-heading{min-height:18px}
+ .bottom-action-btn{min-height:34px}
+ .app-shell{padding-bottom:46px}
+}
