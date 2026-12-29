@@ -24,6 +24,7 @@
   let countryLabelLayer = null;
   let selectedCountryCode = '';
   let streetViewMode = true;
+  let streetViewGeneration = 0;
   let scoreBeforeStage = 0;
 
   const fa = value => Number(value || 0).toLocaleString('fa-IR');
@@ -322,9 +323,25 @@
     const point = stage.target.lat + ',' + stage.target.lng;
     const heading = Number(stage.heading || 0);
     const src = 'https://www.google.com/maps?layer=c&cbll=' + encodeURIComponent(point) + '&cbp=' + encodeURIComponent('12,' + heading + ',0,0,0') + '&output=svembed';
+
+    frame.title = 'نمای ناشناس مرحله ' + stage.id;
+    frame.dataset.stageId = String(stage.id);
+
     if (frame.dataset.location !== point) {
-      frame.src = src;
+      const generation = ++streetViewGeneration;
+      frame.classList.remove('is-hidden');
+      frame.classList.add('is-loading');
+      showSceneMessage('در حال بارگذاری نمای مرحله ' + fa(stage.id) + '…',
+        'نمای قبلی تا آماده شدن تصویر مقصد جدید پنهان شده است.');
       frame.dataset.location = point;
+      frame.onload = () => {
+        if (generation !== streetViewGeneration ||
+            frame.dataset.location !== point ||
+            currentStage().id !== stage.id) return;
+        frame.classList.remove('is-loading');
+        hideSceneMessage();
+      };
+      frame.src = src;
     }
     frame.classList.toggle('is-hidden', !streetViewMode);
   }
@@ -466,6 +483,37 @@
     }
   }
 
+  function openGameMenu() {
+    $('game-menu-overlay').classList.remove('is-hidden');
+  }
+
+  function closeGameMenu() {
+    $('game-menu-overlay').classList.add('is-hidden');
+  }
+
+  function requestGameExit() {
+    if (!window.confirm('Exit GeoPin 3D?')) return;
+    if (window.location.hostname === 'appassets.androidplatform.net') {
+      window.location.href = 'geopin3d://exit';
+      return;
+    }
+    setStatus('برای خروج، از دکمه بازگشت دستگاه استفاده کن.', 'warning');
+  }
+
+  function initGameMenu() {
+    $('menu-button').addEventListener('click', openGameMenu);
+    $('exit-button').addEventListener('click', requestGameExit);
+    $('menu-resume').addEventListener('click', closeGameMenu);
+    $('menu-restart').addEventListener('click', () => {
+      closeGameMenu();
+      restartGame();
+    });
+    $('menu-exit').addEventListener('click', requestGameExit);
+    $('game-menu-overlay').addEventListener('click', event => {
+      if (event.target === $('game-menu-overlay')) closeGameMenu();
+    });
+  }
+
   function init() {
     if (!stages.length || !Core) {
       setStatus('فایل‌های بازی کامل بارگذاری نشده‌اند.', 'error');
@@ -477,8 +525,8 @@
     $('next-stage').addEventListener('click', nextStage);
     $('restart-game').addEventListener('click', restartGame);
     $('restart-button').addEventListener('click', restartGame);
+    initGameMenu();
     streetViewMode = true;
-    $('streetview-frame').addEventListener('load', hideSceneMessage);
     startGame();
   }
 
