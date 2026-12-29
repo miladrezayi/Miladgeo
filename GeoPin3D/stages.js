@@ -38,6 +38,30 @@
     { id: 35, name: "حرم رضوی", country: "ایران", city: "مشهد", target: { lat: 36.2605, lng: 59.6168 }, heading: 158, pitch: -48, height: 2520 },
     { id: 36, name: "گنبد جبلیه", country: "ایران", city: "کرمان", target: { lat: 30.2839, lng: 57.0834 }, heading: 205, pitch: -48, height: 1800 },
     { id: 37, name: "ساحل", country: "ایران", city: "بندرعباس", target: { lat: 27.1865, lng: 56.2808 }, heading: 252, pitch: -48, height: 1980 }
+  ,
+    { id: 38, name: "میدان دام", country: "هلند", city: "آمستردام", target: { lat: 52.3731, lng: 4.8932 }, heading: 35, pitch: -48, height: 1800 },
+    { id: 39, name: "پل چارلز", country: "جمهوری چک", city: "پراگ", target: { lat: 50.0865, lng: 14.4114 }, heading: 82, pitch: -48, height: 1800 },
+    { id: 40, name: "میدان تجارت", country: "پرتغال", city: "لیسبون", target: { lat: 38.7077, lng: -9.1365 }, heading: 129, pitch: -48, height: 1800 },
+    { id: 41, name: "ساگرادا فامیلیا", country: "اسپانیا", city: "بارسلونا", target: { lat: 41.4036, lng: 2.1744 }, heading: 176, pitch: -48, height: 1800 },
+    { id: 42, name: "فواره تروی", country: "ایتالیا", city: "رم", target: { lat: 41.9009, lng: 12.4833 }, heading: 223, pitch: -48, height: 1800 },
+    { id: 43, name: "بلوار هالیوود", country: "آمریکا", city: "لس‌آنجلس", target: { lat: 34.1016, lng: -118.3267 }, heading: 270, pitch: -48, height: 1800 },
+    { id: 44, name: "میلنیوم پارک", country: "آمریکا", city: "شیکاگو", target: { lat: 41.8826, lng: -87.6226 }, heading: 317, pitch: -48, height: 1800 },
+    { id: 45, name: "برج سی‌ان", country: "کانادا", city: "تورنتو", target: { lat: 43.6426, lng: -79.3871 }, heading: 4, pitch: -48, height: 1800 },
+    { id: 46, name: "میدان زوکالو", country: "مکزیک", city: "مکزیکوسیتی", target: { lat: 19.4326, lng: -99.1332 }, heading: 51, pitch: -48, height: 1800 },
+    { id: 47, name: "ابلیسک", country: "آرژانتین", city: "بوئنوس آیرس", target: { lat: -34.6037, lng: -58.3816 }, heading: 98, pitch: -48, height: 1800 },
+    { id: 48, name: "میدان اسلحه", country: "شیلی", city: "سانتیاگو", target: { lat: -33.4372, lng: -70.6506 }, heading: 145, pitch: -48, height: 1800 },
+    { id: 49, name: "ساحل ویکتوریا", country: "آفریقای جنوبی", city: "کیپ‌تاون", target: { lat: -33.9036, lng: 18.4205 }, heading: 192, pitch: -48, height: 1800 },
+    { id: 50, name: "جامع الفنا", country: "مراکش", city: "مراکش", target: { lat: 31.6258, lng: -7.9891 }, heading: 239, pitch: -48, height: 1800 },
+    { id: 51, name: "وات آرون", country: "تایلند", city: "بانکوک", target: { lat: 13.7437, lng: 100.4889 }, heading: 286, pitch: -48, height: 1800 },
+    { id: 52, name: "برج‌های پتروناس", country: "مالزی", city: "کوالالامپور", target: { lat: 3.1579, lng: 101.7116 }, heading: 333, pitch: -48, height: 1800 },
+    { id: 53, name: "میونگ‌دونگ", country: "کره جنوبی", city: "سئول", target: { lat: 37.5636, lng: 126.985 }, heading: 20, pitch: -48, height: 1800 },
+    { id: 54, name: "شیمندینگ", country: "تایوان", city: "تایپه", target: { lat: 25.0421, lng: 121.507 }, heading: 67, pitch: -48, height: 1800 },
+    { id: 55, name: "اسکله ویاداکت", country: "نیوزیلند", city: "اوکلند", target: { lat: -36.8416, lng: 174.7633 }, heading: 114, pitch: -48, height: 1800 },
+    { id: 56, name: "مرکز شهر", country: "ایسلند", city: "ریکیاویک", target: { lat: 64.1466, lng: -21.9426 }, heading: 161, pitch: -48, height: 1800 },
+    { id: 57, name: "تمپل بار", country: "ایرلند", city: "دوبلین", target: { lat: 53.3454, lng: -6.2644 }, heading: 208, pitch: -48, height: 1800 },
+    { id: 58, name: "میدان آزادی", country: "ترکیه", city: "ازمیر", target: { lat: 38.4237, lng: 27.1428 }, heading: 255, pitch: -48, height: 1800 },
+    { id: 59, name: "میدان جمهوری", country: "فرانسه", city: "پاریس", target: { lat: 48.8674, lng: 2.3636 }, heading: 302, pitch: -48, height: 1800 },
+    { id: 60, name: "مرکز شهر", country: "ژاپن", city: "کیوتو", target: { lat: 35.0116, lng: 135.7681 }, heading: 349, pitch: -48, height: 1800 }
   ];
   const frozenStages = Object.freeze(stages.map(stage => Object.freeze({ ...stage, target: Object.freeze({ ...stage.target }) })));
   if (typeof module === 'object' && module.exports) module.exports = frozenStages;
