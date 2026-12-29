@@ -354,7 +354,7 @@ test('three redistributable background tracks are bundled, selectable and playab
   assert.ok(app.includes('function initBackgroundMusic()'));
   assert.ok(app.includes('audio.play()'));
   assert.ok(app.includes("audio.addEventListener('ended'"));
-  assert.ok(wf.includes('Download Pixabay licensed background music'));
+  assert.ok(wf.includes('Download public-domain and Creative Commons background music'));
   assert.ok(wf.includes('python3 GeoPin3D/scripts/download_music.py app/src/main/assets/music'));
   assert.ok(wf.includes('01-nocturne-chopin.mp3'));
   assert.ok(wf.includes('02-clair-de-lune.mp3'));
