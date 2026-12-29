@@ -264,6 +264,9 @@
   function beginStage(index) {
     currentStageIndex = index;
     stageAnswered = false;
+    selectedCountryCode = '';
+    const countryPicker = $('country-picker');
+    if (countryPicker) countryPicker.value = '';
     clearMapOverlays();
     const stage = currentStage();
     $('stage-number').textContent = fa(stage.id);
