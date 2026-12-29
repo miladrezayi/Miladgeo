@@ -380,7 +380,9 @@
     $('confirm-guess').classList.add('is-hidden');
     $('result-overlay').classList.add('is-hidden');
     $('finish-card').classList.add('is-hidden');
-    $('map-instruction').textContent = 'نقطه حدست را روی نقشه انتخاب کن.';
+    $('map-instruction').textContent = twoPlayerMode
+      ? 'لمس اول برای بازیکن ۱؛ لمس دوم برای بازیکن ۲.'
+      : 'نقطه حدست را روی نقشه انتخاب کن.';
     if (map) {
       map.setView([20, 0], 2, { animate: false });
       setTimeout(() => map.invalidateSize(), 120);
@@ -880,7 +882,7 @@
     beginStage(0);
     updateTwoPlayerControls();
     setStatus(twoPlayerMode
-      ? 'بازی دونفره فعال شد؛ بازیکنان به نوبت روی همین گوشی بازی می‌کنند.'
+      ? 'بازی دونفره فعال شد؛ لمس اول بازیکن ۱ و لمس دوم بازیکن ۲ است.'
       : 'بازی تک‌نفره فعال شد.', 'success');
   }
 
@@ -958,8 +960,8 @@
     }
     $('stage-count').textContent = fa(stages.length);
     updateBestScore();
-    let savedTheme = 'original';
-    try { savedTheme = localStorage.getItem(GAME_THEME_STORAGE) || 'original'; } catch (_) {}
+    let savedTheme = 'digital';
+    try { savedTheme = localStorage.getItem(GAME_THEME_STORAGE) || 'digital'; } catch (_) {}
     applyGameTheme(savedTheme);
     updateTwoPlayerControls();
     $('confirm-guess').addEventListener('click', openResult);
