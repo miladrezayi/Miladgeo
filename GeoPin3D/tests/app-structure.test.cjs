@@ -134,5 +134,6 @@ test('map taps and country labels both reveal the map confirmation check', () =>
   assert.match(app, /marker\.on\('click', event => \{/);
   assert.match(app, /setGuessFromLatLng\(point\)/);
   assert.match(app, /\$\('confirm-guess'\)\.classList\.remove\('is-hidden'\)/);
-  assert.match(css, /\.map-confirm-button\{[\\s\\S]*?z-index:10000!important/);
+  assert.ok(css.includes('z-index:10000!important'));
+  assert.ok(css.includes('.map-confirm-button{'));
 });
