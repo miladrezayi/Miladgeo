@@ -118,10 +118,35 @@
         icon: L.divIcon({ className: 'country-label-icon', html, iconSize: [1, 1], iconAnchor: [0, 0] }),
         keyboard: false, riseOnHover: true, zIndexOffset: isSelected ? 1200 : 400
       }).addTo(countryLabelLayer);
-      marker.on('click', () => focusCountry(country));
+      marker.on('click', event => {
+        L.DomEvent.stopPropagation(event);
+        focusCountry(country);
+        setGuessFromLatLng(point);
+      });
       shown += 1;
       if (shown >= maxLabels) break;
     }
+  }
+
+  function setGuessFromLatLng(latlng) {
+    if (!map || !latlng || stageAnswered) return;
+    selectedGuess = { lat: Number(latlng.lat), lng: Number(latlng.lng) };
+    if (!Number.isFinite(selectedGuess.lat) || !Number.isFinite(selectedGuess.lng)) return;
+    if (!guessMarker) {
+      guessMarker = L.circleMarker(latlng, {
+        radius: 8,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: '#ffcf7a',
+        fillOpacity: 1,
+        bubblingMouseEvents: false
+      }).addTo(map);
+    } else {
+      guessMarker.setLatLng(latlng);
+    }
+    $('confirm-guess').classList.remove('is-hidden');
+    $('confirm-guess').disabled = false;
+    $('map-instruction').textContent = 'حدس ثبت شد؛ برای تغییر، نقطه دیگری را انتخاب کن.';
   }
 
   async function initializeMap() {
@@ -146,23 +171,7 @@
     map.on('moveend zoomend resize', renderCountryLabels);
     map.whenReady(renderCountryLabels);
 
-    map.on('click', event => {
-      if (stageAnswered || !event.latlng) return;
-      selectedGuess = { lat: event.latlng.lat, lng: event.latlng.lng };
-      if (!guessMarker) {
-        guessMarker = L.circleMarker(event.latlng, {
-          radius: 8,
-          color: '#ffffff',
-          weight: 2,
-          fillColor: '#f5c36b',
-          fillOpacity: 1
-        }).addTo(map);
-      } else {
-        guessMarker.setLatLng(event.latlng);
-      }
-      $('confirm-guess').classList.remove('is-hidden');
-      $('map-instruction').textContent = 'حدس ثبت شد؛ برای تغییر، نقطه دیگری را انتخاب کن.';
-    });
+    map.on('click', event => setGuessFromLatLng(event && event.latlng));
     return map;
   }
 
