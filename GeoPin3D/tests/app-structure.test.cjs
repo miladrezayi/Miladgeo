@@ -355,7 +355,10 @@ test('three Pixabay background tracks are bundled, selectable and playable from 
   assert.ok(app.includes('audio.play()'));
   assert.ok(app.includes("audio.addEventListener('ended'"));
   assert.ok(wf.includes('Download Pixabay licensed background music'));
-  assert.ok(wf.includes('music/01-chill-out-music.mp3'));
+  assert.ok(wf.includes('python3 GeoPin3D/scripts/download_music.py app/src/main/assets/music'));
+  assert.ok(wf.includes('01-chill-out-music.mp3'));
+  assert.ok(wf.includes('02-awakening.mp3'));
+  assert.ok(wf.includes('03-piano-waves.mp3'));
 });
 
 test('Android WebView permits the requested background audio playback', () => {
