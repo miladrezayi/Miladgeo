@@ -9,70 +9,29 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.105/Build/Cesium/Widgets/widgets.css">
+  <link rel="stylesheet" href="cesium/Widgets/widgets.css">
+  <link rel="stylesheet" href="leaflet/leaflet.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#home" aria-label="GeoPin 3D صفحه اصلی">
+      <a class="brand" href="#game" aria-label="GeoPin 3D">
         <span class="brand-mark"><span></span><i></i></span>
         <span><b>GeoPin <em>3D</em></b><small>حدس بزن کجاست؟</small></span>
       </a>
       <div class="topbar-right">
         <div class="record-chip"><span>بهترین رکورد</span><strong id="best-score">۰</strong></div>
-        <button class="icon-button" id="settings-button" type="button" aria-label="تنظیمات اتصال" title="تنظیمات اتصال">⚙</button>
+        <button class="icon-button" id="restart-button" type="button" aria-label="شروع دوباره" title="شروع دوباره">↻</button>
       </div>
     </header>
 
-    <main>
-      <section id="home-screen" class="home-screen">
-        <div class="hero-copy">
-          <div class="eyebrow"><span class="pulse-dot"></span> چالش جغرافیایی آنلاین</div>
-          <h1>دنیا را از بالا<br><span>کشف کن!</span></h1>
-          <p>یک نمای سه‌بعدی ناشناس ببین، روی نقشه حدس بزن کجاست و هرچه به نقطه واقعی نزدیک‌تر باشی، امتیاز بیشتری بگیر.</p>
-          <div class="hero-stats">
-            <div><strong>۵٬۰۰۰</strong><span>امتیاز هر مرحله</span></div>
-            <div><strong id="stage-total">۱۰</strong><span>مرحله در نسخه اول</span></div>
-            <div><strong>۳D</strong><span>نمای واقعی زمین</span></div>
-          </div>
+    <main id="game">
+      <section id="game-screen" class="game-screen">
+        <div class="intro-line">
+          <div class="eyebrow"><span class="pulse-dot"></span> بازی آماده است؛ مستقیم وارد مرحله شو</div>
+          <p>نمای سه‌بعدی را بررسی کن، روی نقشه حدس بزن و فاصله‌ات تا محل واقعی را به امتیاز تبدیل کن.</p>
         </div>
-
-        <section class="setup-card" aria-labelledby="setup-title">
-          <div class="setup-icon">◎</div>
-          <div>
-            <span class="section-kicker">اتصال نقشه</span>
-            <h2 id="setup-title">برای شروع، کلید Google Maps را وارد کن</h2>
-            <p class="setup-description">بازی برای بارگذاری مدل سه‌بعدی و نقشه ماهواره‌ای به کلید API گوگل نیاز دارد. کلید فقط در مرورگر خودت ذخیره می‌شود و به مخزن GitHub ارسال نمی‌شود.</p>
-          </div>
-          <label class="key-label" for="api-key-input">Google Maps API Key</label>
-          <div class="key-entry">
-            <input id="api-key-input" type="password" inputmode="text" autocomplete="off" placeholder="کلید API را اینجا وارد کن" aria-describedby="key-help">
-            <button id="toggle-key" class="show-key" type="button" aria-label="نمایش یا مخفی کردن کلید">نمایش</button>
-          </div>
-          <p id="key-help" class="key-help">در Google Cloud این دو سرویس را فعال کن: Maps JavaScript API و Map Tiles API؛ برای پروژه باید Billing هم فعال باشد.</p>
-          <button id="connect-button" class="primary-button" type="button"><span>اتصال و شروع بازی</span><b>←</b></button>
-          <p id="connection-status" class="status-message" role="status" aria-live="polite">کلید API هنوز تنظیم نشده است.</p>
-          <details class="key-guide">
-            <summary>راهنمای ساخت کلید و کنترل هزینه</summary>
-            <ol>
-              <li>در Google Cloud یک پروژه بساز و Billing را فعال کن.</li>
-              <li>Maps JavaScript API و Map Tiles API را فعال کن.</li>
-              <li>یک API Key بساز؛ محدودیت وب‌سایت (HTTP referrer) بگذار و دسترسی کلید را فقط به همین دو API محدود کن.</li>
-              <li>کلید را در کادر بالا وارد کن. آن را در GitHub یا پیام عمومی قرار نده.</li>
-            </ol>
-            <p>کلید مرورگری ذاتاً در درخواست‌های شبکه قابل مشاهده است؛ محدودسازی دامنه و API برای جلوگیری از سوءاستفاده ضروری است. هزینه سرویس‌ها وابسته به میزان استفاده و تعرفه جاری Google Cloud است.</p>
-          </details>
-        </section>
-
-        <div class="how-strip">
-          <div><span>۱</span><b>نمای سه‌بعدی را بررسی کن</b><small>ساختمان‌ها، شکل شهر و مسیرها را ببین.</small></div>
-          <div><span>۲</span><b>روی نقشه حدس بزن</b><small>نقطه‌ای را که فکر می‌کنی انتخاب کن.</small></div>
-          <div><span>۳</span><b>امتیازت را بگیر</b><small>فاصله کمتر، امتیاز بیشتر.</small></div>
-        </div>
-      </section>
-
-      <section id="game-screen" class="game-screen is-hidden">
         <div class="game-heading">
           <div>
             <span class="section-kicker">مسابقه تک‌نفره</span>
@@ -85,27 +44,29 @@
         <div class="play-grid">
           <section class="visual-card">
             <div class="card-heading">
-              <div><span class="step-index">۰۱</span><div><h2>نمای سه‌بعدی ناشناس</h2><p>به جزئیات محیط دقت کن؛ نام مکان مخفی است.</p></div></div>
-              <span class="live-tag"><i></i> زنده</span>
+              <div><span class="step-index">۰۱</span><div><h2>نمای سه‌بعدی ناشناس</h2><p>شکل ساختمان‌ها، خیابان‌ها و بافت شهر را بررسی کن.</p></div></div>
+              <span class="live-tag"><i></i> سه‌بعدی زنده</span>
             </div>
             <div class="scene-frame">
               <div id="cesium-viewer" aria-label="نمای سه‌بعدی موقعیت ناشناس"></div>
-              <div id="scene-loading" class="scene-overlay"><div class="loader"></div><b>در حال بارگذاری نمای سه‌بعدی…</b><small>بارگذاری اولیه ممکن است کمی زمان ببرد.</small></div>
-              <div class="scene-corner">GOOGLE 3D</div>
+              <div id="scene-loading" class="scene-overlay"><div class="loader"></div><b>در حال بارگذاری دنیای سه‌بعدی…</b><small>برای دریافت مدل شهر به اینترنت نیاز است.</small></div>
+              <div class="scene-corner">OPEN 3D WORLD</div>
               <button id="recenter-scene" class="scene-control" type="button" title="نمای دوباره مکان">◎</button>
             </div>
-            <div class="scene-tip"><span>✦</span> برای چرخش، بزرگ‌نمایی و بررسی اطراف، تصویر را لمس یا بکش.</div>
+            <div class="scene-tip"><span>✦</span> با کشیدن تصویر بچرخان؛ با دو انگشت یا چرخ ماوس بزرگ‌نمایی کن.</div>
+            <div class="credit-line">ساختمان‌ها: Re:Earth / OpenStreetMap / Overture · زمین: Re:Earth / Mapterhorn</div>
           </section>
 
           <section class="map-card">
             <div class="card-heading">
-              <div><span class="step-index">۰۲</span><div><h2>حدس روی نقشه</h2><p>محل تصویر را روی نقشه ماهواره‌ای انتخاب کن.</p></div></div>
-              <span class="map-tag">SATELLITE</span>
+              <div><span class="step-index">۰۲</span><div><h2>حدس روی نقشه</h2><p>نقطه‌ای را که فکر می‌کنی انتخاب کن.</p></div></div>
+              <span class="map-tag">WORLD MAP</span>
             </div>
             <div id="guess-map" class="guess-map" aria-label="نقشه جهان برای ثبت حدس"></div>
             <div class="map-instruction"><span class="pin-icon">●</span><span id="map-instruction">روی نقشه لمس کن تا نشانگر حدست ثبت شود.</span></div>
             <button id="submit-guess" class="primary-button submit-button" type="button" disabled><span>ثبت حدس من</span><b>←</b></button>
-            <p class="map-disclaimer">تا پیش از ثبت حدس، مکان واقعی و جواب مرحله نمایش داده نمی‌شود.</p>
+            <p class="map-disclaimer">تا پیش از ثبت حدس، مکان واقعی و پاسخ مرحله نمایش داده نمی‌شود.</p>
+            <div class="map-credit">© OpenStreetMap contributors</div>
           </section>
         </div>
 
@@ -128,14 +89,16 @@
           <strong id="final-score" class="final-score">۰</strong>
           <p id="final-best" class="final-best"></p>
           <button id="restart-game" class="primary-button" type="button"><span>شروع دوباره از مرحله اول</span><b>↻</b></button>
-          <button id="back-home" class="secondary-button" type="button">بازگشت به صفحه شروع</button>
         </section>
+        <p id="game-status" class="game-status" role="status" aria-live="polite">در حال اتصال به نقشه‌های سه‌بعدی…</p>
       </section>
     </main>
 
-    <footer class="app-footer"><span>GeoPin 3D</span><span>یک بازی مستقل جغرافیایی</span><span>قدرت حدس تو، دقت مکان توست.</span></footer>
+    <footer class="app-footer"><span>GeoPin 3D</span><span>بازی مستقل جغرافیایی</span><span>نیازمند اینترنت · بدون ثبت‌نام و کلید API</span></footer>
   </div>
 
+  <script src="cesium/Cesium.js"></script>
+  <script src="leaflet/leaflet.js"></script>
   <script src="geo-core.js"></script>
   <script src="stages.js"></script>
   <script src="app.js"></script>
