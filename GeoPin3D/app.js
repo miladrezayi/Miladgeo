@@ -134,11 +134,12 @@
     if (!Number.isFinite(selectedGuess.lat) || !Number.isFinite(selectedGuess.lng)) return;
     if (!guessMarker) {
       guessMarker = L.circleMarker(latlng, {
-        radius: 8,
+        radius: 14,
         color: '#ffffff',
-        weight: 2,
-        fillColor: '#ffcf7a',
+        weight: 3,
+        fillColor: '#ff4fa6',
         fillOpacity: 1,
+        className: 'guess-pin-marker',
         bubblingMouseEvents: false
       }).addTo(map);
     } else {
@@ -423,7 +424,7 @@
     else map.fitBounds(bounds.pad(0.22), { maxZoom: 12 });
 
     $('result-card').classList.remove('is-hidden');
-    $('next-stage').querySelector('span').textContent = currentStageIndex === stages.length - 1 ? 'دیدن نتیجه نهایی' : 'مرحله بعد';
+    $('next-stage').querySelector('span').textContent = currentStageIndex === stages.length - 1 ? 'دیدن نتیجه نهایی' : 'مرحله بعدی';
 
     const previousRun = Number(localStorage.getItem(BEST_RUN_STORAGE) || 0);
     if (runScore > previousRun) localStorage.setItem(BEST_RUN_STORAGE, String(runScore));

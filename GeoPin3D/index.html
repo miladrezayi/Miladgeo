@@ -53,7 +53,7 @@
             </div>
             <select id="country-picker" hidden aria-hidden="true"></select>
             <div id="guess-map" class="guess-map" aria-label="نقشه ماهواره‌ای جهان با نام کشورها برای ثبت حدس"></div>
-            <button id="confirm-guess" class="map-confirm-button is-hidden" type="button" aria-label="تأیید حدس">✓</button>
+            <button id="confirm-guess" class="map-confirm-button is-hidden" type="button" aria-label="تأیید حدس"><span aria-hidden="true">✓</span><small>تأیید حدس</small></button>
             <div class="map-instruction"><span class="pin-icon">●</span><span id="map-instruction">روی نقشه لمس کن تا نشانگر حدست ثبت شود.</span></div>
             
           </section>
@@ -68,7 +68,7 @@
             <div><span>شهر</span><strong id="city-value">—</strong></div>
           </div>
           <div class="result-note" id="result-note">نقطه واقعی و حدس تو روی نقشه مشخص شده‌اند.</div>
-          <button id="next-stage" class="primary-button" type="button"><span>مرحله بعد</span><b>←</b></button>
+          <button id="next-stage" class="primary-button" type="button" aria-label="رفتن به مرحله بعدی"><span>مرحله بعدی</span><b aria-hidden="true">←</b></button>
         </section>
 
         <section id="finish-card" class="finish-card is-hidden">

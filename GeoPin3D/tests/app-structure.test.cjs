@@ -137,3 +137,13 @@ test('map taps and country labels both reveal the map confirmation check', () =>
   assert.ok(css.includes('z-index:10000!important'));
   assert.ok(css.includes('.map-confirm-button{'));
 });
+
+
+test('map confirmation and next-stage actions are visibly larger and labeled', () => {
+  assert.match(html, /id="confirm-guess"[^>]*>\s*<span[^>]*>✓<\\/span><small>تأیید حدس<\\/small>/);
+  assert.match(app, /radius: 14/);
+  assert.match(app, /fillColor: '#ff4fa6'/);
+  assert.match(app, /'مرحله بعدی'/);
+  assert.match(css, /width:112px!important;height:60px!important/);
+  assert.match(css, /\.result-card #next-stage span\{font-size:17px!important/);
+});
