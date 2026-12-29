@@ -34,7 +34,7 @@ TRACKS = [
 ]
 
 USER_AGENT = "Mozilla/5.0 (compatible; GeogussrPro/2.5.0; +https://github.com/miladrezayi/Miladgeo)"
-CDN_PATTERN = re.compile(r"""https?://cdn[.]pixabay[.]com/audio/[^\\s\"'<>]+?[.]mp3(?:[?][^\\s\"'<>]*)?""", re.I)
+CDN_PATTERN = re.compile(r"""https?://cdn[.]pixabay[.]com/audio/[^ "'<>]+?[.]mp3(?:[?][^ "'<>]*)?""", re.I)
 
 
 def walk_json(value):
