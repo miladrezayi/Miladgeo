@@ -87,7 +87,7 @@
       else {
         selectedCountryCode = '';
         map.setView([20, 0], 2, { animate: true });
-        $('map-instruction').textContent = 'روی نقشه لمس کن تا نشانگر حدست ثبت شود.';
+        $('map-instruction').textContent = 'نقطه حدست را روی نقشه انتخاب کن.';
       }
     });
   }
@@ -141,10 +141,7 @@
       crossOrigin: true
     }).addTo(map);
 
-    countryLabelLayer = L.layerGroup().addTo(map);
-    populateCountryPicker();
-    map.on('zoomend moveend', renderCountryLabels);
-    renderCountryLabels();
+    countryLabelLayer = null;
 
     map.on('click', event => {
       if (stageAnswered || !event.latlng) return;
@@ -161,7 +158,7 @@
         guessMarker.setLatLng(event.latlng);
       }
       $('submit-guess').disabled = false;
-      $('map-instruction').textContent = `نقطه حدس ثبت شد: ${selectedGuess.lat.toFixed(2)} ، ${selectedGuess.lng.toFixed(2)}. برای تغییر، جای دیگری از نقشه را لمس کن.`;
+      $('map-instruction').textContent = 'حدس ثبت شد؛ برای تغییر، نقطه دیگری را انتخاب کن.';
     });
     return map;
   }
@@ -283,7 +280,7 @@
     $('submit-guess').disabled = true;
     $('result-card').classList.add('is-hidden');
     $('finish-card').classList.add('is-hidden');
-    $('map-instruction').textContent = 'روی نقشه لمس کن تا نشانگر حدست ثبت شود.';
+    $('map-instruction').textContent = 'نقطه حدست را روی نقشه انتخاب کن.';
     if (map) {
       map.setView([20, 0], 2, { animate: false });
       setTimeout(() => map.invalidateSize(), 80);
@@ -375,9 +372,9 @@
     $('country-value').textContent = stage.country;
     $('city-value').textContent = stage.city;
     $('result-title').textContent = distance < 5 ? 'فوق‌العاده! خیلی نزدیک بودی' : distance < 100 ? 'عالی حدس زدی!' : distance < 1000 ? 'حدس خوبی بود!' : 'این یکی سخت بود!';
-    $('result-note').textContent = `مکان این مرحله «${stage.name}» است. نقطه فیروزه‌ای محل واقعی و نشانگر طلایی حدس تو را نشان می‌دهد.`;
+    $('result-note').textContent = `مکان واقعی: ${stage.name}، ${stage.city}، ${stage.country}.`;
     $('run-score').textContent = fa(runScore);
-    $('map-instruction').textContent = `فاصله حدس تو تا محل واقعی: ${Core.formatDistance(distance)}`;
+    $('map-instruction').textContent = `فاصله: ${Core.formatDistance(distance)}`;
     $('submit-guess').disabled = true;
 
     answerMarker = L.circleMarker([stage.target.lat, stage.target.lng], {
@@ -411,7 +408,7 @@
     $('result-card').classList.add('is-hidden');
     $('finish-card').classList.remove('is-hidden');
     $('final-score').textContent = fa(runScore);
-    $('final-best').textContent = `بهترین رکورد ثبت‌شده: ${fa(Number(localStorage.getItem(BEST_RUN_STORAGE) || runScore))} امتیاز`;
+    $('final-best').textContent = `بهترین رکورد: ${fa(Number(localStorage.getItem(BEST_RUN_STORAGE) || runScore))}`;
     localStorage.removeItem(PROGRESS_STORAGE);
     setStatus('مسابقه به پایان رسید. می‌توانی دوباره بازی کنی.');
   }
@@ -448,10 +445,10 @@
         setStatus('نقشه آماده است؛ اتصال نمای سه‌بعدی با خطا روبه‌رو شد.', 'warning');
       } else if (buildingsAvailable) {
         hideSceneMessage();
-        setStatus('دنیای سه‌بعدی آماده است؛ مرحله اول شروع شد.', 'success');
+        setStatus('آماده', 'success');
       } else {
         hideSceneMessage();
-        setStatus('بازی آماده است؛ تصاویر ماهواره‌ای نمایش داده می‌شوند، اما مدل ساختمان‌های سه‌بعدی از سرویس میزبان دریافت نشد.', 'warning');
+        setStatus('آماده', 'success');
       }
       const saved = loadProgress();
       if (saved) {
