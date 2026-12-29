@@ -197,6 +197,10 @@ test('game menu options are Persian and contain a working two-player mode switch
     assert.ok(html.includes(text), 'missing Persian menu text: ' + text);
   }
   assert.ok(html.includes('id="menu-two-player"'));
+  assert.ok(html.includes('id="menu-close"'));
+  assert.ok(html.includes('aria-label="بستن منو"'));
+  assert.ok(html.includes('<details class="appearance-settings">'));
+  assert.ok(app.includes("$('menu-close').addEventListener('click', closeGameMenu)"));
   assert.ok(html.includes('id="result-total-label"'));
   assert.ok(html.includes('>منو</button>'));
   assert.ok(html.includes('>خروج</button>'));
@@ -226,16 +230,18 @@ test('the eight MiladGeo theme palettes are available, selectable and persistent
     assert.ok(html.includes('data-game-theme-choice="' + id + '"'), 'missing theme option: ' + id);
     assert.ok(app.includes(id), 'missing theme definition: ' + id);
   }
-  assert.ok(app.includes("GAME_THEME_STORAGE = 'geopin3d.theme.v1'"));
+  assert.ok(app.includes("GAME_THEME_STORAGE = 'geopin3d.theme.v2'"));
   assert.ok(app.includes('function applyGameTheme(id)'));
   assert.ok(app.includes("localStorage.setItem(GAME_THEME_STORAGE, selected)"));
   assert.ok(css.includes(':root[data-game-theme="digital"]'));
   assert.ok(css.includes('.theme-swatch[data-preview="digital"]'));
-  assert.ok(app.includes("let savedTheme = 'digital'"));
+  assert.ok(app.includes("let savedTheme = 'original'"));
   assert.ok(html.includes('دیجیتالی MiladGeo'));
-  assert.ok(css.includes('--bg:#222722;--panel:#aeb6a0;--panel-2:#d3d6cb'));
-  assert.ok(css.includes('linear-gradient(145deg,#eef2ea 0%,#d3dbce 48%,#aebbad 100%)'));
-  assert.ok(css.includes('#1e5130'));
+  assert.ok(html.includes('بنفش‌ـ‌قرمز'));
+  assert.ok(css.includes('--bg:#160b22;--panel:#24102f;--panel-2:#32133f'));
+  assert.ok(css.includes('--cyan:#ff5aa8;--cyan-2:#c13cff'));
+  assert.ok(css.includes('rgba(59,76,43,.22)'));
+  assert.ok(css.includes('--theme-button-text:#11170f'));
 });
 
 test('two-player round totals remain separate and reset only when the next stage begins', () => {
