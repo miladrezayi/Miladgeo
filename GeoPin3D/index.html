@@ -49,9 +49,11 @@
             </div>
             <div class="scene-frame">
               <div id="cesium-viewer" aria-label="نمای سه‌بعدی موقعیت ناشناس"></div>
+              <iframe id="streetview-frame" class="streetview-frame is-hidden" title="نمای خیابانی ۳۶۰ درجه گوگل" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
               <div id="scene-loading" class="scene-overlay"><div class="loader"></div><b>در حال بارگذاری دنیای سه‌بعدی…</b><small>برای دریافت مدل شهر به اینترنت نیاز است.</small></div>
               <div class="scene-corner">OPEN 3D WORLD</div>
               <button id="recenter-scene" class="scene-control" type="button" title="نمای دوباره مکان">◎</button>
+              <button id="streetview-toggle" class="scene-mode-control" type="button">نمای خیابانی ۳۶۰°</button>
             </div>
             <div class="scene-tip"><span>✦</span> با کشیدن تصویر بچرخان؛ با دو انگشت یا چرخ ماوس بزرگ‌نمایی کن.</div>
             <div class="credit-line">ساختمان‌ها: Re:Earth / OpenStreetMap / Overture · زمین: Re:Earth / Mapterhorn</div>
