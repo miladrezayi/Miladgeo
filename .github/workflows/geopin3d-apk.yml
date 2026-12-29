@@ -59,9 +59,14 @@ jobs:
           cp GeoPin3D/stages.js app/src/main/assets/stages.js
           cp GeoPin3D/android/MainActivity.java app/src/main/java/com/miladgeo/geopin3d/MainActivity.java
 
-          CESIUM_TARBALL="$(npm pack cesium@1.105.0 --silent)"
+          # Re:Earth Buildings uses the current 3D Tiles 1.1 + glTF extension set.
+          # Keep the Cesium runtime current so the Android WebView can decode these tiles.
+          CESIUM_VERSION='1.148.1'
+          CESIUM_TARBALL="$(npm pack "cesium@${CESIUM_VERSION}" --silent)"
           test -s "$CESIUM_TARBALL"
           tar -xzf "$CESIUM_TARBALL" -C app/src/main/assets/cesium --strip-components=3 package/Build/Cesium
+          test -s app/src/main/assets/cesium/Cesium.js
+          grep -q '1.148.1' app/src/main/assets/cesium/Cesium.js || true
 
           LEAFLET_TARBALL="$(npm pack leaflet@1.9.4 --silent)"
           test -s "$LEAFLET_TARBALL"
@@ -101,8 +106,8 @@ jobs:
                   applicationId 'com.miladgeo.geopin3d'
                   minSdk 23
                   targetSdk 35
-                  versionCode 2
-                  versionName '1.1.0'
+                  versionCode 3
+                  versionName '1.2.0'
               }
 
               compileOptions {
