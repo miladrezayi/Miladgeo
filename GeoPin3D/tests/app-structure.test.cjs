@@ -59,7 +59,7 @@ test('Street View panorama mode is wired to the current stage coordinates', () =
 });
 
 test('stage progress and score are persisted and restored after reopening', () => {
-  assert.ok(app.includes("const PROGRESS_STORAGE = 'geopin3d.progress.v4'"));
+  assert.ok(app.includes("const PROGRESS_STORAGE = 'geopin3d.progress.v5'"));
   assert.ok(app.includes('function saveProgress()'));
   assert.ok(app.includes('function loadProgress()'));
   assert.ok(app.includes('beginStage(saved.stageIndex)'));
@@ -85,8 +85,8 @@ test('MENU and EXIT controls exist and have working handlers', () => {
   for (const id of ['menu-button', 'exit-button', 'game-menu-overlay', 'menu-resume', 'menu-restart', 'menu-exit']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
   }
-  assert.ok(html.includes('>MENU</button>'));
-  assert.ok(html.includes('>EXIT</button>'));
+  assert.ok(html.includes('>منو</button>'));
+  assert.ok(html.includes('>خروج</button>'));
   assert.match(app, /initGameMenu\(\)/);
   assert.match(app, /geopin3d:\/\/exit/);
   assert.match(native, /geopin3d/);
@@ -105,7 +105,7 @@ test('compact single-screen layout has map confirmation and glass score modal', 
   assert.ok(html.includes('id="total-earned-score"'));
   assert.ok(!html.includes('id="submit-guess"'));
   assert.match(app, /\$\('confirm-guess'\)\.addEventListener\('click', openResult\)/);
-  assert.match(app, /\$\('total-earned-score'\)\.textContent = fa\(runScore\)/);
+  assert.match(app, /\$\('total-earned-score'\)\.textContent = fa\(total\)/);
   assert.match(css, /grid-template-rows:minmax\(0,1fr\) minmax\(0,1fr\)/);
   assert.match(css, /overflow:hidden/);
   assert.match(css, /backdrop-filter:blur\(12px\)/);
