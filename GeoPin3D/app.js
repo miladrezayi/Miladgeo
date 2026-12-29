@@ -18,15 +18,15 @@
   let twoPlayerRoundGuesses = { 1: null, 2: null };
   let twoPlayerGuessMarkers = { 1: null, 2: null };
   let twoPlayerAnswerLines = [];
-  const GAME_THEME_STORAGE = 'geopin3d.theme.v1';
+  const GAME_THEME_STORAGE = 'geopin3d.theme.v2';
   const GAME_THEMES = Object.freeze({
-    original: 'رنگ اصلی میلادژیو',
+    original: 'بنفش‌ـ‌قرمز',
     green: 'سبز ارتشی',
     sky: 'صورتی مرمری',
     silver: 'نقره‌ای',
     graphiteMarble: 'خاکستری مرمری',
     muddyGreen: 'سبز لجنی',
-    digital: 'دیجیتالی',
+    digital: 'دیجیتالی MiladGeo',
     white: 'سفید براق'
   });
   const STREET_VIEW_MODE_STORAGE = 'geopin3d.streetViewMode';
@@ -867,6 +867,8 @@
     document.querySelectorAll('[data-game-theme-choice]').forEach(button => {
       button.setAttribute('aria-pressed', button.getAttribute('data-game-theme-choice') === selected ? 'true' : 'false');
     });
+    const activeLabel = $('active-theme-label');
+    if (activeLabel) activeLabel.textContent = GAME_THEMES[selected];
   }
 
   function toggleTwoPlayerMode() {
@@ -907,6 +909,7 @@
     $('menu-button').addEventListener('click', openGameMenu);
     $('exit-button').addEventListener('click', requestGameExit);
     $('menu-resume').addEventListener('click', closeGameMenu);
+    $('menu-close').addEventListener('click', closeGameMenu);
     $('menu-two-player').addEventListener('click', toggleTwoPlayerMode);
     $('theme-grid').addEventListener('click', event => {
       const choice = event.target.closest('[data-game-theme-choice]');
@@ -960,8 +963,8 @@
     }
     $('stage-count').textContent = fa(stages.length);
     updateBestScore();
-    let savedTheme = 'digital';
-    try { savedTheme = localStorage.getItem(GAME_THEME_STORAGE) || 'digital'; } catch (_) {}
+    let savedTheme = 'original';
+    try { savedTheme = localStorage.getItem(GAME_THEME_STORAGE) || 'original'; } catch (_) {}
     applyGameTheme(savedTheme);
     updateTwoPlayerControls();
     $('confirm-guess').addEventListener('click', openResult);
