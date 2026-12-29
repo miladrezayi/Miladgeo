@@ -57,4 +57,8 @@ test('verified landmark coordinates match the named place and country', () => {
   }
   assert.equal(stages.find(item => item.id === 25).name, 'ایستگاه توکیو');
   assert.equal(stages.find(item => item.id === 39).name, 'میدان ۹ سپتامبر');
+  assert.equal(stages.find(item => item.id === 33).name, 'مرکز شهر');
+  assert.equal(stages.find(item => item.id === 34).name, 'مرکز شهر');
+  assert.equal(stages.find(item => item.id === 47).name, 'میدان پوئرتا دل سول');
+  assert.equal(stages.find(item => item.id === 49).name, 'میدان التحریر');
 });
