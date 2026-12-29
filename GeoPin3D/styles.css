@@ -903,3 +903,6 @@ html[data-game-theme] .map-overlay .map-instruction{background:var(--panel)!impo
   .map-overlay-header{flex-basis:46px!important;min-height:46px!important}
   .map-close-button{width:38px!important;height:38px!important;flex-basis:38px!important}
 }
+
+/* The overlay's visibility class must win over its grid display rule. */
+.map-overlay.is-hidden{display:none!important}
