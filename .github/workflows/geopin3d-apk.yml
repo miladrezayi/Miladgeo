@@ -65,6 +65,7 @@ jobs:
           cp GeoPin3D/geo-core.js app/src/main/assets/geo-core.js
           cp GeoPin3D/stages.js app/src/main/assets/stages.js
           cp GeoPin3D/countries.js app/src/main/assets/countries.js
+          cp GeoPin3D/eagle-mascot.svg app/src/main/assets/eagle-mascot.svg
           cp GeoPin3D/android/MainActivity.java app/src/main/java/com/miladgeo/geopin3d/MainActivity.java
 
           # Re:Earth Buildings uses the current 3D Tiles 1.1 + glTF extension set.
@@ -180,6 +181,7 @@ jobs:
           test -s app/src/main/assets/leaflet/leaflet.js
           test -s app/src/main/assets/leaflet/leaflet.css
           test -s app/src/main/assets/countries.js
+          test -s app/src/main/assets/eagle-mascot.svg
           grep -q 'startGame()' app/src/main/assets/app.js
           ! grep -Eq 'api-key-input|connect-button|AIza[0-9A-Za-z_-]{20,}' app/src/main/assets/index.html app/src/main/assets/app.js
           grep -q 'appassets.androidplatform.net/assets/index.html' app/src/main/java/com/miladgeo/geopin3d/MainActivity.java
