@@ -49,3 +49,17 @@ test('a missing 3D buildings service does not leave the scene hidden behind an e
   assert.ok(app.includes('hideSceneMessage();'));
   assert.ok(app.includes('images are still active') || app.includes('تصاویر ماهواره‌ای همچنان فعال‌اند'));
 });
+
+test('street view panorama mode is wired to the current stage coordinates', () => {
+  assert.ok(html.includes('id="streetview-frame"'));
+  assert.ok(app.includes('output=svembed'));
+  assert.ok(app.includes('updateStreetView'));
+});
+
+test('stage progress and score are persisted and restored after reopening', () => {
+  assert.ok(app.includes("const PROGRESS_STORAGE = 'geopin3d.progress.v1'"));
+  assert.ok(app.includes('function saveProgress()'));
+  assert.ok(app.includes('function loadProgress()'));
+  assert.ok(app.includes('beginStage(saved.stageIndex)'));
+  assert.ok(app.includes('saved.answered && saved.guess'));
+});
