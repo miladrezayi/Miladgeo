@@ -87,6 +87,21 @@
     <footer class="app-footer"><span>GeoPin 3D</span><span>بازی مستقل جغرافیایی</span><span>نیازمند اینترنت · بدون ثبت‌نام و کلید API</span></footer>
   </div>
 
+  <nav class="bottom-actions" aria-label="Game navigation">
+    <button id="menu-button" class="bottom-action-btn menu-action" type="button">MENU</button>
+    <button id="exit-button" class="bottom-action-btn exit-action" type="button">EXIT</button>
+  </nav>
+
+  <div id="game-menu-overlay" class="game-menu-overlay is-hidden">
+    <section class="game-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="game-menu-title">
+      <span class="section-kicker">GEOPIN 3D</span>
+      <h2 id="game-menu-title">GAME MENU</h2>
+      <button id="menu-resume" class="primary-button menu-dialog-button" type="button"><span>CONTINUE GAME</span><b>▶</b></button>
+      <button id="menu-restart" class="secondary-button menu-dialog-button" type="button">RESTART GAME</button>
+      <button id="menu-exit" class="secondary-button menu-dialog-button exit-menu-button" type="button">EXIT GAME</button>
+    </section>
+  </div>
+
   <script src="leaflet/leaflet.js"></script>
   <script src="geo-core.js"></script>
   <script src="stages.js"></script>
