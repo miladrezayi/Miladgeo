@@ -492,7 +492,6 @@
   }
 
   function requestGameExit() {
-    if (!window.confirm('Exit GeoPin 3D?')) return;
     if (window.location.hostname === 'appassets.androidplatform.net') {
       window.location.href = 'geopin3d://exit';
       return;
