@@ -24,8 +24,8 @@ public class MainActivity extends Activity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
-        getWindow().setStatusBarColor(Color.rgb(7, 19, 31));
-        getWindow().setNavigationBarColor(Color.rgb(7, 19, 31));
+        getWindow().setStatusBarColor(Color.rgb(25, 8, 35));
+        getWindow().setNavigationBarColor(Color.rgb(18, 7, 27));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             getWindow().setStatusBarContrastEnforced(false);
             getWindow().setNavigationBarContrastEnforced(false);
@@ -57,31 +57,6 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             settings.setSafeBrowsingEnabled(true);
         }
-
-        webView.setOnApplyWindowInsetsListener((view, insets) -> {
-            int left;
-            int top;
-            int right;
-            int bottom;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                android.graphics.Insets bars = insets.getInsets(
-                    WindowInsets.Type.statusBars() |
-                    WindowInsets.Type.navigationBars() |
-                    WindowInsets.Type.displayCutout()
-                );
-                left = bars.left;
-                top = bars.top;
-                right = bars.right;
-                bottom = bars.bottom;
-            } else {
-                left = insets.getSystemWindowInsetLeft();
-                top = insets.getSystemWindowInsetTop();
-                right = insets.getSystemWindowInsetRight();
-                bottom = insets.getSystemWindowInsetBottom();
-            }
-            view.setPadding(left, top, right, bottom);
-            return insets;
-        });
 
         webView.setWebViewClient(new WebViewClient() {
             private boolean handleGeoPinExit(String url) {
