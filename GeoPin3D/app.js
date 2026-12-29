@@ -119,7 +119,7 @@
         keyboard: false, riseOnHover: true, zIndexOffset: isSelected ? 1200 : 400
       }).addTo(countryLabelLayer);
       marker.on('click', event => {
-        L.DomEvent.stopPropagation(event);
+        if (event && event.originalEvent) L.DomEvent.stopPropagation(event.originalEvent);
         focusCountry(country);
         setGuessFromLatLng(point);
       });
@@ -286,8 +286,6 @@
     clearMapOverlays();
     const stage = currentStage();
     $('stage-number').textContent = fa(stage.id);
-    $('difficulty-label').textContent = stage.difficulty || 'متوسط';
-    $('difficulty-label').dataset.level = stage.difficulty || 'متوسط';
     $('stage-count').textContent = fa(stages.length);
     $('progress-bar').style.width = `${((index + 1) / stages.length) * 100}%`;
     $('run-score').textContent = fa(runScore);
