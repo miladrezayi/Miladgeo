@@ -4,6 +4,7 @@
   const $ = id => document.getElementById(id);
   const Core = window.GeoPinCore;
   const stages = window.GEOPIN_STAGES || [];
+  const countries = window.GEOPIN_COUNTRIES || [];
   const BEST_RUN_STORAGE = 'geopin3d.bestRunScore';
 
   let map = null;
@@ -18,6 +19,8 @@
   let runScore = 0;
   let stageAnswered = false;
   let initializationStarted = false;
+  let countryLabelLayer = null;
+  let selectedCountryCode = '';
 
   const fa = value => Number(value || 0).toLocaleString('fa-IR');
   const currentStage = () => stages[currentStageIndex];
@@ -44,6 +47,77 @@
     $('scene-loading').classList.add('is-hidden');
   }
 
+  function countryName(country) {
+    return country && country.label ? country.label : (country ? country.name : '');
+  }
+
+  function focusCountry(country) {
+    if (!country || !map) return;
+    selectedCountryCode = country.code;
+    const picker = $('country-picker');
+    if (picker) picker.value = country.code;
+    const zoom = country.area > 18000 ? 3.7 : country.area > 7000 ? 4.1 : country.area > 1800 ? 4.8 : 5.6;
+    map.setView([country.lat, country.lng], zoom, { animate: true });
+    $('map-instruction').textContent = 'کشور انتخاب‌شده: ' + countryName(country) + '؛ حالا نقطه حدست را روی نقشه لمس کن.';
+    renderCountryLabels();
+  }
+
+  function populateCountryPicker() {
+    const picker = $('country-picker');
+    if (!picker || !countries.length) return;
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'انتخاب کشور برای رفتن به محدوده…';
+    picker.appendChild(placeholder);
+    const sorted = countries.slice().sort((a, b) => String(a.label).localeCompare(String(b.label), 'fa'));
+    sorted.forEach(country => {
+      const option = document.createElement('option');
+      option.value = country.code;
+      option.textContent = countryName(country);
+      picker.appendChild(option);
+    });
+    picker.addEventListener('change', () => {
+      const country = countries.find(item => item.code === picker.value);
+      if (country) focusCountry(country);
+      else {
+        selectedCountryCode = '';
+        map.setView([20, 0], 2, { animate: true });
+        $('map-instruction').textContent = 'روی نقشه لمس کن تا نشانگر حدست ثبت شود.';
+      }
+    });
+  }
+
+  function renderCountryLabels() {
+    if (!map || !countryLabelLayer || !countries.length) return;
+    countryLabelLayer.clearLayers();
+    const zoom = map.getZoom();
+    const bounds = map.getBounds();
+    const size = map.getSize();
+    const cellWidth = zoom < 3 ? 76 : zoom < 5 ? 68 : 58;
+    const cellHeight = zoom < 3 ? 34 : 31;
+    const occupied = new Set();
+    const maxLabels = zoom < 3 ? 22 : zoom < 4.5 ? 58 : 110;
+    let shown = 0;
+    for (const country of countries) {
+      const point = L.latLng(country.lat, country.lng);
+      if (!bounds.contains(point)) continue;
+      const pixel = map.latLngToContainerPoint(point);
+      if (pixel.x < -30 || pixel.y < -20 || pixel.x > size.x + 30 || pixel.y > size.y + 20) continue;
+      const cell = Math.floor(pixel.x / cellWidth) + ':' + Math.floor(pixel.y / cellHeight);
+      if (occupied.has(cell)) continue;
+      occupied.add(cell);
+      const isSelected = country.code === selectedCountryCode;
+      const html = '<span class="country-name-tag' + (isSelected ? ' is-selected' : '') + '">' + escapeHtml(countryName(country)) + '</span>';
+      const marker = L.marker(point, {
+        icon: L.divIcon({ className: 'country-label-icon', html, iconSize: [1, 1], iconAnchor: [0, 0] }),
+        keyboard: false, riseOnHover: true, zIndexOffset: isSelected ? 1200 : 400
+      }).addTo(countryLabelLayer);
+      marker.on('click', event => { L.DomEvent.stopPropagation(event); focusCountry(country); });
+      shown += 1;
+      if (shown >= maxLabels) break;
+    }
+  }
+
   async function initializeMap() {
     if (!window.L) throw new Error('کتابخانه نقشه بارگذاری نشد؛ اتصال اینترنت را بررسی کن.');
     if (map) return map;
@@ -56,11 +130,16 @@
       zoomSnap: 0.5
     }).setView([20, 0], 2);
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      maxZoom: 21,
+      attribution: 'Imagery &copy; Esri, Vantor, Earthstar Geographics, and the GIS User Community',
       crossOrigin: true
     }).addTo(map);
+
+    countryLabelLayer = L.layerGroup().addTo(map);
+    populateCountryPicker();
+    map.on('zoomend moveend', renderCountryLabels);
+    renderCountryLabels();
 
     map.on('click', event => {
       if (stageAnswered || !event.latlng) return;
@@ -77,7 +156,7 @@
         guessMarker.setLatLng(event.latlng);
       }
       $('submit-guess').disabled = false;
-      $('map-instruction').textContent = `حدس تو: ${selectedGuess.lat.toFixed(3)} ، ${selectedGuess.lng.toFixed(3)}`;
+      $('map-instruction').textContent = `نقطه حدس ثبت شد: ${selectedGuess.lat.toFixed(2)} ، ${selectedGuess.lng.toFixed(2)}. برای تغییر، جای دیگری از نقشه را لمس کن.`;
     });
     return map;
   }
@@ -100,9 +179,9 @@
       selectionIndicator: false,
       scene3DOnly: true,
       imageryProvider: new Cesium.UrlTemplateImageryProvider({
-        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        maximumLevel: 19,
-        credit: new Cesium.Credit('© OpenStreetMap contributors')
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        maximumLevel: 21,
+        credit: new Cesium.Credit('Imagery © Esri, Vantor, Earthstar Geographics, and the GIS User Community')
       }),
       terrainProvider: new Cesium.EllipsoidTerrainProvider(),
       shouldAnimate: false
@@ -110,6 +189,8 @@
 
     viewer.scene.globe.show = true;
     viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#152c3b');
+    hideSceneMessage();
+    setStatus('تصاویر ماهواره‌ای آماده‌سازی می‌شوند؛ در حال بارگذاری مدل‌های سه‌بعدی…');
     viewer.scene.screenSpaceCameraController.enableCollisionDetection = false;
     viewer.scene.globe.depthTestAgainstTerrain = false;
 
@@ -138,16 +219,16 @@
         console.warn('GeoPin buildings tile error:', error);
         buildingsAvailable = false;
         const reason = String(error && (error.message || error) || '').replace(/\s+/g, ' ').slice(0, 150);
-        showSceneMessage('دریافت مدل ساختمان‌ها متوقف شد.', reason || 'سرویس سه‌بعدی پاسخ نداد.');
-        setStatus('بارگذاری مدل سه‌بعدی با خطا روبه‌رو شد.', 'warning');
+        hideSceneMessage();
+        setStatus('مدل ساختمان‌ها دریافت نشد؛ تصاویر ماهواره‌ای همچنان فعال‌اند. ' + reason, 'warning');
       });
     } catch (error) {
       console.warn('GeoPin buildings fallback:', error);
       buildings = null;
       buildingsAvailable = false;
       const reason = String(error && (error.message || error) || '').replace(/\s+/g, ' ').slice(0, 150);
-      showSceneMessage('مدل ساختمان‌ها بارگذاری نشد.', reason || 'اتصال به سرویس سه‌بعدی برقرار نشد.');
-      setStatus('نقشه پایه آماده است؛ بارگذاری ساختمان‌های سه‌بعدی ناموفق بود.', 'warning');
+      hideSceneMessage();
+      setStatus('تصاویر ماهواره‌ای آماده‌اند؛ مدل ساختمان‌های سه‌بعدی در دسترس نیست. ' + reason, 'warning');
     }
 
     return viewer;
@@ -316,8 +397,8 @@
         hideSceneMessage();
         setStatus('دنیای سه‌بعدی آماده است؛ مرحله اول شروع شد.', 'success');
       } else {
-        showSceneMessage('مدل ساختمان‌ها در دسترس نیست.', 'بازی آماده است، اما ممکن است فقط کره زمین و نقشه پایه را ببینی.');
-        setStatus('بازی آماده است؛ سرویس ساختمان‌های سه‌بعدی هنوز پاسخ نداده است.', 'warning');
+        hideSceneMessage();
+        setStatus('بازی آماده است؛ تصاویر ماهواره‌ای نمایش داده می‌شوند، اما مدل ساختمان‌های سه‌بعدی از سرویس میزبان دریافت نشد.', 'warning');
       }
       beginStage(0);
       $('restart-button').disabled = false;
