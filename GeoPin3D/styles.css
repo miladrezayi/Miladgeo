@@ -224,3 +224,5 @@ body{
  .bottom-action-btn{min-height:34px}
  .app-shell{padding-bottom:46px}
 }
+
+#game{flex:1;min-height:0;overflow:hidden}
