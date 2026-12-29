@@ -62,11 +62,12 @@
               <div><span class="step-index">۰۲</span><div><h2>حدس روی نقشه</h2></div></div>
               <span class="map-tag">WORLD MAP</span>
             </div>
-            <div id="guess-map" class="guess-map" aria-label="نقشه جهان برای ثبت حدس"></div>
+            <div class="country-picker-row"><label for="country-picker">کشور را جست‌وجو یا انتخاب کن</label><select id="country-picker" class="country-picker"><option value="">در حال آماده‌سازی فهرست کشورها…</option></select></div>
+            <div id="guess-map" class="guess-map" aria-label="نقشه ماهواره‌ای جهان با نام کشورها برای ثبت حدس"></div>
             <div class="map-instruction"><span class="pin-icon">●</span><span id="map-instruction">روی نقشه لمس کن تا نشانگر حدست ثبت شود.</span></div>
             <button id="submit-guess" class="primary-button submit-button" type="button" disabled><span>ثبت حدس من</span><b>←</b></button>
             <p class="map-disclaimer">تا پیش از ثبت حدس، مکان واقعی و پاسخ مرحله نمایش داده نمی‌شود.</p>
-            <div class="map-credit">© OpenStreetMap contributors</div>
+            <div class="map-credit">تصاویر ماهواره‌ای: Esri / Vantor / Earthstar · نام و موقعیت کشورها: Natural Earth</div>
           </section>
         </div>
 
@@ -101,6 +102,7 @@
   <script src="leaflet/leaflet.js"></script>
   <script src="geo-core.js"></script>
   <script src="stages.js"></script>
+  <script src="countries.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
