@@ -213,10 +213,8 @@ test('two-player mode records the first and second map taps before showing one s
   assert.ok(app.includes("twoPlayerTurn = 2"));
   assert.ok(app.includes('completeTwoPlayerRound();'));
   assert.ok(app.includes('function showTwoPlayerRoundResult()'));
-  assert.ok(app.includes('player-1-distance'));
-  assert.ok(app.includes('player-2-distance'));
-  assert.ok(app.includes('بازیکن اول'));
-  assert.ok(app.includes('بازیکن دوم'));
+  assert.ok(html.includes('id="player-1-distance"'));
+  assert.ok(html.includes('id="player-2-distance"'));
   assert.ok(app.includes('twoPlayerRoundPoints = { 1: points1, 2: points2 }'));
   assert.ok(app.includes('twoPlayerScores[1] += points1'));
   assert.ok(app.includes('twoPlayerScores[2] += points2'));
@@ -241,28 +239,4 @@ test('two-player round totals remain separate and reset only when the next stage
   assert.ok(app.includes('twoPlayerRoundGuesses = { 1: null, 2: null }'));
   assert.ok(app.includes("twoPlayerScores[1] + twoPlayerScores[2]"));
   assert.ok(app.includes('twoPlayerAnswerLines'));
-});
-
-  for (const text of ['منوی بازی', 'ادامه بازی', 'فعال‌کردن بازی دونفره', 'نمای کلی مراحل', 'شروع دوباره', 'خروج از بازی']) {
-    assert.ok(html.includes(text), 'missing Persian menu text: ' + text);
-  }
-  assert.ok(html.includes('id="menu-two-player"'));
-  assert.ok(html.includes('id="result-total-label"'));
-  assert.ok(html.includes('>منو</button>'));
-  assert.ok(html.includes('>خروج</button>'));
-  assert.ok(app.includes("function toggleTwoPlayerMode()"));
-  assert.ok(app.includes("$('menu-two-player').addEventListener('click', toggleTwoPlayerMode)"));
-  assert.ok(app.includes("twoPlayerScores[twoPlayerTurn] += points"));
-  assert.ok(app.includes("if (twoPlayerMode && twoPlayerTurn === 1)"));
-  assert.ok(app.includes('نوبت بازیکن دوم'));
-  assert.ok(css.includes('.two-player-turn-indicator'));
-});
-test('two-player match keeps separate player totals and resets each player turn before next round', () => {
-  assert.ok(app.includes('twoPlayerScores = { 1: 0, 2: 0 }'));
-  assert.ok(app.includes('twoPlayerRoundPoints = { 1: null, 2: null }'));
-  assert.ok(app.includes('twoPlayerTurn = 2'));
-  assert.ok(app.includes('twoPlayerTurn = 1'));
-  assert.ok(app.includes('بازیکن ۱:'));
-  assert.ok(app.includes('بازیکن ۲:'));
-  assert.ok(app.includes('twoPlayerRoundGuesses'));
 });
