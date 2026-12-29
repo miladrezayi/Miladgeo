@@ -6,7 +6,7 @@
   let stages = (window.GEOPIN_STAGES || []).slice();
   const countries = window.GEOPIN_COUNTRIES || [];
   const BEST_RUN_STORAGE = 'geopin3d.bestRunScore';
-  const PROGRESS_STORAGE = 'geopin3d.progress.v1';
+  const PROGRESS_STORAGE = 'geopin3d.progress.v2';
   const STREET_VIEW_MODE_STORAGE = 'geopin3d.streetViewMode';
 
   let map = null;
@@ -276,6 +276,8 @@
     clearMapOverlays();
     const stage = currentStage();
     $('stage-number').textContent = fa(stage.id);
+    $('difficulty-label').textContent = stage.difficulty || 'متوسط';
+    $('difficulty-label').dataset.level = stage.difficulty || 'متوسط';
     $('stage-count').textContent = fa(stages.length);
     $('progress-bar').style.width = `${((index + 1) / stages.length) * 100}%`;
     $('run-score').textContent = fa(runScore);
@@ -299,20 +301,11 @@
         score: runScore,
         scoreBeforeStage,
         answered: stageAnswered,
-        guess: selectedGuess,
-        stageOrder: stages.map(stage => stage.id)
+        guess: selectedGuess
       }));
     } catch (error) { console.warn('GeoPin progress could not be saved:', error); }
   }
 
-  function shuffleStages(items) {
-    const shuffled = items.slice();
-    for (let index = shuffled.length - 1; index > 0; index--) {
-      const swapIndex = Math.floor(Math.random() * (index + 1));
-      [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
-    }
-    return shuffled;
-  }
 
   function loadProgress() {
     try {
@@ -448,13 +441,6 @@
     try {
       await initializeMap();
       const saved = loadProgress();
-      if (saved && Array.isArray(saved.stageOrder)) {
-        const stageById = new Map(stages.map(stage => [stage.id, stage]));
-        const restoredOrder = saved.stageOrder.map(id => stageById.get(id)).filter(Boolean);
-        if (restoredOrder.length === stages.length) stages = restoredOrder;
-      } else if (!saved) {
-        stages = shuffleStages(stages);
-      }
       if (saved) {
         runScore = Number(saved.score) || 0;
         scoreBeforeStage = Number(saved.scoreBeforeStage) || 0;
