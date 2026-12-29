@@ -6,6 +6,8 @@ const path = require('node:path');
 const base = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(base, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(base, 'app.js'), 'utf8');
+const css = fs.readFileSync(path.join(base, 'styles.css'), 'utf8');
+const native = fs.readFileSync(path.join(base, 'android/MainActivity.java'), 'utf8');
 
 test('all literal DOM ids referenced by the game controller exist in the page', () => {
   const ids = [...app.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]);
@@ -69,4 +71,29 @@ test('the game includes the full anonymous destination set and expanded stages',
   assert.equal(stages.length, 60);
   assert.ok(stages.every(stage => stage.target && Number.isFinite(stage.target.lat) && Number.isFinite(stage.target.lng)));
   assert.doesNotMatch(html, /intro-line|country-picker-row|map-disclaimer/);
+});
+
+test('old panorama is hidden until the new stage panorama has loaded', () => {
+  assert.match(app, /frame\.classList\.add\('is-loading'\)/);
+  assert.match(app, /frame\.onload = \(\) =>/);
+  assert.match(app, /currentStage\(\)\.id !== stage\.id/);
+  assert.match(css, /\.streetview-frame\.is-loading\{visibility:hidden\}/);
+});
+
+test('MENU and EXIT controls exist and have working handlers', () => {
+  for (const id of ['menu-button', 'exit-button', 'game-menu-overlay', 'menu-resume', 'menu-restart', 'menu-exit']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing ' + id);
+  }
+  assert.ok(html.includes('>MENU</button>'));
+  assert.ok(html.includes('>EXIT</button>'));
+  assert.match(app, /initGameMenu\(\)/);
+  assert.match(app, /geopin3d:\/\/exit/);
+  assert.match(native, /geopin3d/);
+});
+
+test('Android system bars are applied as WebView insets', () => {
+  assert.match(native, /setOnApplyWindowInsetsListener/);
+  assert.match(native, /WindowInsets\.Type\.statusBars/);
+  assert.match(native, /WindowInsets\.Type\.navigationBars/);
+  assert.match(css, /\.bottom-actions\{\s*position:fixed/);
 });
