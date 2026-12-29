@@ -65,6 +65,7 @@
   function populateCountryPicker() {
     const picker = $('country-picker');
     if (!picker || !countries.length) return;
+    picker.innerHTML = '';
     const placeholder = document.createElement('option');
     placeholder.value = '';
     placeholder.textContent = 'انتخاب کشور برای رفتن به محدوده…';
@@ -112,7 +113,7 @@
         icon: L.divIcon({ className: 'country-label-icon', html, iconSize: [1, 1], iconAnchor: [0, 0] }),
         keyboard: false, riseOnHover: true, zIndexOffset: isSelected ? 1200 : 400
       }).addTo(countryLabelLayer);
-      marker.on('click', event => { L.DomEvent.stopPropagation(event); focusCountry(country); });
+      marker.on('click', () => focusCountry(country));
       shown += 1;
       if (shown >= maxLabels) break;
     }
@@ -181,6 +182,7 @@
       imageryProvider: new Cesium.UrlTemplateImageryProvider({
         url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         maximumLevel: 21,
+        tilingScheme: new Cesium.WebMercatorTilingScheme(),
         credit: new Cesium.Credit('Imagery © Esri, Vantor, Earthstar Geographics, and the GIS User Community')
       }),
       terrainProvider: new Cesium.EllipsoidTerrainProvider(),
