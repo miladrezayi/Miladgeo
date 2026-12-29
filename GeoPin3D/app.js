@@ -23,7 +23,7 @@
   let initializationStarted = false;
   let countryLabelLayer = null;
   let selectedCountryCode = '';
-  let streetViewMode = false;
+  let streetViewMode = true;
   let scoreBeforeStage = 0;
 
   const fa = value => Number(value || 0).toLocaleString('fa-IR');
@@ -312,19 +312,16 @@
 
   function updateStreetView() {
     const frame = $('streetview-frame');
-    const globe = $('cesium-viewer');
     const stage = currentStage();
     if (!frame || !stage) return;
     const point = stage.target.lat + ',' + stage.target.lng;
-    const src = 'https://www.google.com/maps?layer=c&cbll=' + encodeURIComponent(point) + '&output=svembed';
+    const heading = Number(stage.heading || 0);
+    const src = 'https://www.google.com/maps?layer=c&cbll=' + encodeURIComponent(point) + '&cbp=' + encodeURIComponent('12,' + heading + ',0,0,0') + '&output=svembed';
     if (frame.dataset.location !== point) {
       frame.src = src;
       frame.dataset.location = point;
     }
     frame.classList.toggle('is-hidden', !streetViewMode);
-    if (globe) globe.classList.toggle('is-hidden', streetViewMode);
-    const toggle = $('streetview-toggle');
-    if (toggle) toggle.textContent = streetViewMode ? 'نمای کره سه‌بعدی' : 'نمای خیابانی ۳۶۰°';
   }
 
   function updateBestScore() {
@@ -434,22 +431,10 @@
     if (initializationStarted) return;
     initializationStarted = true;
     $('restart-button').disabled = true;
-    setStatus('در حال آماده‌سازی نقشه و دنیای سه‌بعدی…');
+    showSceneMessage('در حال پیدا کردن نمای خیابانی…', 'مکان ناشناس در حال بارگذاری است.');
+    setStatus('در حال اتصال مستقیم به نمای خیابان…');
     try {
-      const results = await Promise.allSettled([initializeMap(), initialize3D()]);
-      const mapReady = results[0].status === 'fulfilled';
-      const globeReady = results[1].status === 'fulfilled';
-      if (!mapReady) throw results[0].reason;
-      if (!globeReady) {
-        showSceneMessage('نمای سه‌بعدی بارگذاری نشد.', 'بازی نقشه‌ای قابل اجراست؛ اتصال اینترنت را بررسی کن.');
-        setStatus('نقشه آماده است؛ اتصال نمای سه‌بعدی با خطا روبه‌رو شد.', 'warning');
-      } else if (buildingsAvailable) {
-        hideSceneMessage();
-        setStatus('آماده', 'success');
-      } else {
-        hideSceneMessage();
-        setStatus('آماده', 'success');
-      }
+      await initializeMap();
       const saved = loadProgress();
       if (saved) {
         runScore = Number(saved.score) || 0;
@@ -464,13 +449,13 @@
       } else {
         runScore = 0;
         beginStage(0);
-        setStatus('دنیای بازی آماده است؛ مرحله اول شروع شد.', 'success');
+        setStatus('نمای خیابان آماده است؛ محل را روی نقشه حدس بزن.', 'success');
       }
       $('restart-button').disabled = false;
     } catch (error) {
       console.error('GeoPin startup error:', error);
-      showSceneMessage('اتصال نقشه کامل نشد.', 'این بازی برای دریافت نقشه‌ها به اینترنت نیاز دارد.');
-      setStatus(error.message || 'نقشه بارگذاری نشد. اتصال اینترنت را بررسی کن.', 'error');
+      showSceneMessage('نمای خیابان بارگذاری نشد.', 'اتصال اینترنت را بررسی کن و دوباره تلاش کن.');
+      setStatus(error.message || 'نمای خیابان بارگذاری نشد.', 'error');
       $('restart-button').disabled = false;
       initializationStarted = false;
     }
@@ -487,14 +472,8 @@
     $('next-stage').addEventListener('click', nextStage);
     $('restart-game').addEventListener('click', restartGame);
     $('restart-button').addEventListener('click', restartGame);
-    $('recenter-scene').addEventListener('click', flyToCurrentStage);
-    const savedMode = localStorage.getItem(STREET_VIEW_MODE_STORAGE);
-    streetViewMode = savedMode === 'street';
-    $('streetview-toggle').addEventListener('click', () => {
-      streetViewMode = !streetViewMode;
-      localStorage.setItem(STREET_VIEW_MODE_STORAGE, streetViewMode ? 'street' : 'globe');
-      updateStreetView();
-    });
+    streetViewMode = true;
+    $('streetview-frame').addEventListener('load', hideSceneMessage);
     startGame();
   }
 
