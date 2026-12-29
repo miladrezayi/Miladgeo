@@ -6,7 +6,7 @@
   let stages = (window.GEOPIN_STAGES || []).slice();
   const countries = window.GEOPIN_COUNTRIES || [];
   const BEST_RUN_STORAGE = 'geopin3d.bestRunScore';
-  const PROGRESS_STORAGE = 'geopin3d.progress.v2';
+  const PROGRESS_STORAGE = 'geopin3d.progress.v3';
   const STREET_VIEW_MODE_STORAGE = 'geopin3d.streetViewMode';
 
   let map = null;

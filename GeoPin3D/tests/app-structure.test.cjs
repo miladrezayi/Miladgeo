@@ -68,7 +68,7 @@ test('stage progress and score are persisted and restored after reopening', () =
 
 test('the game includes the full anonymous destination set and expanded stages', () => {
   const stages = require(path.join(base, 'stages.js'));
-  assert.equal(stages.length, 60);
+  assert.equal(stages.length, 100);
   assert.ok(stages.every(stage => stage.target && Number.isFinite(stage.target.lat) && Number.isFinite(stage.target.lng)));
   assert.doesNotMatch(html, /intro-line|country-picker-row|map-disclaimer/);
 });
@@ -146,4 +146,12 @@ test('map confirmation and next-stage actions are visibly larger and labeled', (
   assert.match(app, /'مرحله بعدی'/);
   assert.match(css, /width:112px!important;height:60px!important/);
   assert.match(css, /\.result-card #next-stage span\{font-size:17px!important/);
+});
+
+test('the 100-stage game includes the eagle guide in the result panel', () => {
+  assert.ok(html.includes('src="eagle-mascot.svg"'));
+  assert.ok(html.includes('عقاب راهنمای تو'));
+  assert.ok(css.includes('.eagle-guide'));
+  const stages = require(path.join(base, 'stages.js'));
+  assert.equal(stages[99].id, 100);
 });

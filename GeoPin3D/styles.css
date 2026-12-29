@@ -438,3 +438,8 @@ body{height:100dvh;min-height:0;overflow:hidden}
   .result-card #next-stage{min-height:58px!important}
   .result-card #next-stage span{font-size:15px!important}
 }
+
+.eagle-guide-wrap{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 auto 8px;color:#ffc4e8;font-size:12px;font-weight:800}
+.eagle-guide{width:118px;height:78px;object-fit:contain;filter:drop-shadow(0 5px 14px rgba(228,42,193,.48))}
+.result-card{position:relative}
+@media(max-height:760px){.eagle-guide{width:88px;height:58px}.eagle-guide-wrap{margin-bottom:3px}}
