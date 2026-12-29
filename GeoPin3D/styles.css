@@ -31,3 +31,5 @@
 .progress-track div{box-shadow:0 0 12px rgba(56,212,203,.36)}
 .score-pill{backdrop-filter:blur(8px)}
 @media(max-width:520px){.country-name-tag{font-size:9px;padding:3px 6px}}
+
+.difficulty-chip{display:inline-flex;align-items:center;justify-content:center;margin-top:8px;padding:4px 12px;border:1px solid rgba(56,212,203,.28);border-radius:999px;background:rgba(56,212,203,.09);color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:.1px}.difficulty-chip[data-level="متوسط"]{color:#f5c36b;border-color:rgba(245,195,107,.3);background:rgba(245,195,107,.09)}.difficulty-chip[data-level="سخت"]{color:#ffad86;border-color:rgba(255,157,142,.3);background:rgba(255,157,142,.08)}.difficulty-chip[data-level="حرفه‌ای"]{color:#d4a8ff;border-color:rgba(212,168,255,.3);background:rgba(212,168,255,.09)}
