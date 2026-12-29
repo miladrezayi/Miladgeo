@@ -69,7 +69,7 @@ test('stage progress and score are persisted and restored after reopening', () =
 
 test('the game includes the full anonymous destination set and expanded stages', () => {
   const stages = require(path.join(base, 'stages.js'));
-  assert.equal(stages.length, 200)
+  assert.equal(stages.length, 500)
   assert.ok(stages.every(stage => stage.target && Number.isFinite(stage.target.lat) && Number.isFinite(stage.target.lng)));
   assert.doesNotMatch(html, /intro-line|country-picker-row|map-disclaimer/);
 });
@@ -153,13 +153,15 @@ test('map confirmation and next-stage actions are visibly larger and labeled', (
   assert.match(css, /\.result-card #next-stage span\{font-size:17px!important/);
 });
 
-test('the 100-stage game includes the eagle guide in the result panel', () => {
+test('the 500-stage game includes the eagle guide in the result panel', () => {
   assert.ok(html.includes('src="eagle-mascot.svg"'));
   assert.ok(html.includes('عقاب راهنمای تو'));
   assert.ok(css.includes('.eagle-guide'));
   const stages = require(path.join(base, 'stages.js'));
-  assert.equal(stages.length, 200)
+  assert.equal(stages.length, 500)
   assert.equal(stages[199].id, 200);
+  assert.equal(stages[499].id, 500);
+  assert.deepEqual(stages.map(stage => stage.id), Array.from({length:500}, (_, i) => i + 1));
 });
 
 test('stage overview has a 30-stage five by six grid and page navigation', () => {
@@ -179,7 +181,7 @@ test('result panel is mounted in a dedicated viewport overlay, not inside the cl
 });
 
 test('Stage Overview supports horizontal touch swipes without activating a stage tile', () => {
-  assert.ok(html.includes('۲۰۰ مرحله · هر صفحه ۳۰ مرحله'));
+  assert.ok(html.includes('۵۰۰ مرحله · هر صفحه ۳۰ مرحله'));
   assert.ok(html.includes('برای تغییر صفحه، به چپ یا راست بکشید'));
   assert.ok(app.includes("addEventListener('touchstart'"));
   assert.ok(app.includes("addEventListener('touchend'"));
@@ -280,13 +282,15 @@ test('the compass displays each stage initial panorama heading', () => {
   assert.ok(app.includes('function updateCompassHeading(value)'));
   assert.ok(app.includes('updateCompassHeading(stage.heading)'));
 });
-test('guess map has a labeled road map by default and a satellite alternative', () => {
-  assert.ok(html.includes('id="map-layer-standard"'));
-  assert.ok(html.includes('id="map-layer-satellite"'));
-  assert.ok(app.includes('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'));
-  assert.ok(app.includes('World_Street_Map/MapServer/tile'));
-  assert.ok(app.includes('if (zoom < 3) return;'));
-  assert.ok(app.includes('function setMapLayer(mode)'));
+test('guess map opens on Esri satellite imagery with OpenStreetMap as the alternate', () => {
+  assert.ok(html.includes('id="map-layer-standard" type="button" aria-pressed="false">نقشه'));
+  assert.ok(html.includes('id="map-layer-satellite" type="button" aria-pressed="true">ماهواره'));
+  assert.ok(app.includes("activeMapLayer = 'satellite';"));
+  assert.ok(app.includes('https://tile.openstreetmap.org/{z}/{x}/{y}.png'));
+  assert.ok(app.includes('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'));
+  assert.ok(app.includes('satelliteMapLayer.addTo(map)'));
+  assert.ok(app.includes('satelliteTileErrors < 6'));
+  assert.ok(app.includes("function setMapLayer(mode)"));
   assert.ok(app.includes('Imagery &copy; Esri, Vantor'));
 });
 
@@ -335,12 +339,12 @@ test('timeout overlay advances to the next round without awarding a no-guess sco
 });
 
 
-test('map uses a visible CARTO road layer with a fallback and compact global labels', () => {
-  assert.ok(app.includes('basemaps.cartocdn.com/rastertiles/voyager'));
-  assert.ok(app.includes('World_Street_Map/MapServer/tile'));
-  assert.ok(app.includes('cartoTileErrors < 5'));
-  assert.ok(app.includes('if (zoom < 3) return;'));
+test('satellite tile failure falls back to public street tiles and refreshes the map', () => {
+  assert.ok(app.includes('satelliteFallbackActivated'));
+  assert.ok(app.includes("standardMapLayer.addTo(map)"));
+  assert.ok(app.includes("activeMapLayer = 'standard'"));
   assert.ok(app.includes('visibleLayer.redraw()'));
+  assert.ok(!app.includes('basemaps.cartocdn.com'));
 });
 
 test('three redistributable background tracks are bundled, selectable and playable from the menu', () => {
@@ -370,4 +374,19 @@ test('the game branding is Geogussr Pro in the page and Android launcher', () =>
   assert.ok(html.includes('Geogussr Pro'));
   assert.ok(wf.includes('android:label="Geogussr Pro"'));
   assert.ok(wf.includes("rootProject.name = 'GeogussrPro'"));
+});
+
+
+test('the expanded city destinations contain 500 sequential stages with valid coordinates', () => {
+  const allStages = require(path.join(base, 'stages.js'));
+  assert.equal(allStages.length, 500);
+  assert.deepEqual(allStages.map(stage => stage.id), Array.from({length:500}, (_, i) => i + 1));
+  assert.ok(allStages.every(stage =>
+    stage.target && Number.isFinite(stage.target.lat) && Number.isFinite(stage.target.lng) &&
+    stage.target.lat >= -90 && stage.target.lat <= 90 &&
+    stage.target.lng >= -180 && stage.target.lng <= 180 &&
+    stage.city && stage.country
+  ));
+  assert.equal(new Set(allStages.map(stage => stage.id)).size, 500);
+  assert.ok(allStages.slice(200).every(stage => stage.name === 'مرکز شهر'));
 });

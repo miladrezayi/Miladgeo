@@ -63,7 +63,7 @@
   let map = null;
   let standardMapLayer = null;
   let satelliteMapLayer = null;
-  let activeMapLayer = 'standard';
+  let activeMapLayer = 'satellite';
   let roundTimerInterval = null;
   let roundTimerStartedAt = 0;
   let roundTimerElapsedMs = 0;
@@ -566,48 +566,45 @@
       preferCanvas: true
     }).setView([20, 0], 2);
 
-    // CARTO Voyager is the primary road map. Its tile endpoint is reachable
-    // without an API key; Esri World Street Map is a fallback if tiles fail.
-    const cartoStreetLayer = L.tileLayer(
-      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-      {
-        maxZoom: 20,
-        subdomains: 'abcd',
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
-        keepBuffer: 3,
-        updateWhenIdle: true
-      }
-    );
-    const esriStreetFallback = L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-      {
-        maxZoom: 19,
-        attribution: 'Tiles &copy; Esri',
-        keepBuffer: 3,
-        updateWhenIdle: true
-      }
-    );
-    standardMapLayer = cartoStreetLayer;
-    let cartoTileErrors = 0;
-    let fallbackActivated = false;
-    cartoStreetLayer.on('tileerror', () => {
-      cartoTileErrors += 1;
-      if (cartoTileErrors < 5 || fallbackActivated || !map.hasLayer(cartoStreetLayer)) return;
-      fallbackActivated = true;
-      esriStreetFallback.addTo(map);
-      map.removeLayer(cartoStreetLayer);
-      standardMapLayer = esriStreetFallback;
-      setStatus('نقشه اصلی پاسخ نداد؛ نقشه خیابانی جایگزین فعال شد.', 'warning');
-    });
-    cartoStreetLayer.addTo(map);
-
-    satelliteMapLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      maxZoom: 21,
-      attribution: 'Imagery &copy; Esri, Vantor, Earthstar Geographics, and the GIS User Community',
+    // Default: Esri World Imagery. Alternate: public OpenStreetMap street tiles.
+    standardMapLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+      crossOrigin: true,
       keepBuffer: 3,
-      updateWhenIdle: true
+      updateWhenIdle: true,
+      updateWhenZooming: false
     });
-    activeMapLayer = 'standard';
+
+    satelliteMapLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        maxZoom: 21,
+        attribution: 'Imagery &copy; Esri, Vantor, Earthstar Geographics, and the GIS User Community',
+        crossOrigin: true,
+        keepBuffer: 3,
+        updateWhenIdle: true
+      }
+    );
+
+    activeMapLayer = 'satellite';
+    let satelliteTileErrors = 0;
+    let satelliteFallbackActivated = false;
+    satelliteMapLayer.on('tileerror', () => {
+      satelliteTileErrors += 1;
+      if (satelliteTileErrors < 6 || satelliteFallbackActivated || !map.hasLayer(satelliteMapLayer)) return;
+      satelliteFallbackActivated = true;
+      map.removeLayer(satelliteMapLayer);
+      standardMapLayer.addTo(map);
+      activeMapLayer = 'standard';
+      $('map-layer-standard').setAttribute('aria-pressed', 'true');
+      $('map-layer-satellite').setAttribute('aria-pressed', 'false');
+      setStatus('تصاویر ماهواره‌ای در دسترس نبود؛ نقشه خیابانی جایگزین فعال شد.', 'warning');
+    });
+
+    satelliteMapLayer.addTo(map);
+    $('map-layer-standard').setAttribute('aria-pressed', 'false');
+    $('map-layer-satellite').setAttribute('aria-pressed', 'true');
 
     countryLabelLayer = L.layerGroup().addTo(map);
     map.on('moveend zoomend resize', renderCountryLabels);
