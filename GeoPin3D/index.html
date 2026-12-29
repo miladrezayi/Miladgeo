@@ -27,24 +27,24 @@
 
     <main id="game">
       <section id="game-screen" class="game-screen">
-        <div class="game-heading immersive-hud">
-          <div class="round-chip">
-            <span>ROUND</span>
-            <strong id="stage-number">۱</strong>
+        <div class="game-heading immersive-hud" aria-label="وضعیت بازی">
+          <div class="round-chip hud-stat-card" aria-label="شماره راند">
+            <div class="round-inline"><span>ROUND</span><strong id="stage-number">۱</strong></div>
             <small>از <b id="stage-count">۲۰۰</b></small>
           </div>
-          <div class="hud-tools">
-            <div class="compass-chip" aria-label="زاویه اولیه نمای خیابان">
-              <div class="compass-dial"><span>N</span><i id="compass-needle"></i></div>
-              <div class="compass-reading"><small>زاویه شروع</small><strong id="compass-degree">۰۰۰°</strong></div>
-            </div>
-            <div class="timer-chip">
-              <small>زمان</small>
-              <strong id="round-timer" aria-live="off">۰۰:۰۰</strong>
-            </div>
+          <div class="timer-chip hud-stat-card" aria-label="زمان باقی‌مانده">
+            <small>زمان</small>
+            <strong id="round-timer" aria-live="off">۰۳:۰۰</strong>
+          </div>
+          <div class="compass-chip hud-stat-card" aria-label="زاویه شروع">
+            <div class="compass-dial"><span>N</span><i id="compass-needle"></i></div>
+            <div class="compass-reading"><small>زاویه</small><strong id="compass-degree">۰۰۰°</strong></div>
+          </div>
+          <div class="score-chip hud-stat-card" aria-label="مجموع امتیاز">
+            <small>امتیاز</small>
+            <strong id="run-score">۰</strong>
           </div>
           <span id="two-player-turn-indicator" class="two-player-turn-indicator is-hidden"></span>
-          <div class="score-pill is-hidden" aria-hidden="true"><span>امتیاز این بازی</span><strong id="run-score">۰</strong></div>
         </div>
         <div class="progress-track"><div id="progress-bar"></div></div>
 
@@ -119,6 +119,17 @@
           <button id="next-stage" class="primary-button" type="button" aria-label="رفتن به مرحله بعدی"><span>مرحله بعدی</span><b aria-hidden="true">←</b></button>
         </section>
   </div>
+  
+  <div id="timeout-overlay" class="timeout-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="timeout-title">
+    <section class="timeout-card">
+      <div class="timeout-symbol" aria-hidden="true">⌛</div>
+      <span class="section-kicker">TIME OUT</span>
+      <h2 id="timeout-title">زمان این راند تمام شد</h2>
+      <p id="timeout-message">در سه دقیقه فرصت حدس‌زدن تمام شد.</p>
+      <div class="timeout-score-row"><small>مجموع امتیاز بازی</small><strong id="timeout-score">۰</strong></div>
+      <button id="timeout-next" class="primary-button" type="button"><span>مرحله بعدی</span><b aria-hidden="true">←</b></button>
+    </section>
+  </div>
   <div id="stage-overview-overlay" class="stage-overview-overlay is-hidden">
     <section class="stage-overview-dialog" role="dialog" aria-modal="true" aria-labelledby="stage-overview-title">
       <header class="stage-overview-header"><div><span class="section-kicker">GEO PIN 3D</span><h2 id="stage-overview-title">نمای کلی مراحل</h2><p>۲۰۰ مرحله · هر صفحه ۳۰ مرحله</p></div><button id="stage-overview-close" class="overview-close" type="button" aria-label="بستن">×</button></header>
@@ -139,6 +150,7 @@
 
   <div id="game-menu-overlay" class="game-menu-overlay is-hidden">
     <section class="game-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="game-menu-title">
+      <img class="menu-eagle" src="eagle-menu.webp" alt="عقاب کارتونی راهنمای GeoPin 3D">
       <header class="game-menu-header">
         <div class="game-menu-heading">
           <span class="section-kicker">GEOPIN 3D</span>
@@ -147,6 +159,17 @@
         <button id="menu-close" class="menu-close-button" type="button" aria-label="بستن منو" title="بستن">×</button>
       </header>
 
+      
+
+      <section class="menu-total-panel" aria-live="polite">
+        <div class="menu-total-heading"><span>مجموع امتیازات این بازی</span><small>امتیاز فعلی</small></div>
+        <strong id="menu-total-score">۰</strong>
+        <div class="menu-best-line">بهترین رکورد: <b id="menu-best-score">۰</b></div>
+        <div id="menu-player-scores" class="menu-player-scores is-hidden">
+          <span>بازیکن ۱: <b id="menu-player-one-score">۰</b></span>
+          <span>بازیکن ۲: <b id="menu-player-two-score">۰</b></span>
+        </div>
+      </section>
       <button id="menu-resume" class="primary-button menu-dialog-button" type="button"><span>ادامه بازی</span><b>▶</b></button>
       <button id="menu-two-player" class="secondary-button menu-dialog-button two-player-menu-button" type="button">فعال‌کردن بازی دونفره</button>
 

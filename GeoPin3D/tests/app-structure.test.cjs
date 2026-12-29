@@ -304,3 +304,30 @@ test('2.3.2 uses the native inset viewport without duplicate CSS safe-area gaps'
   assert.ok(tunedLayout.includes('padding:6px 3px 6px!important'));
   assert.ok(!tunedLayout.includes('safe-area-inset'));
 });
+
+test('2.4.0 shows four same-width HUD cards and a three-minute countdown', () => {
+  for (const id of ['stage-number','round-timer','compass-degree','run-score']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing HUD field: ' + id);
+  }
+  assert.ok(html.includes('>۰۳:۰۰</strong>'));
+  assert.ok(app.includes('const ROUND_LIMIT_SECONDS = 180'));
+  assert.ok(app.includes('Math.max(1, ROUND_LIMIT_SECONDS - elapsedSeconds)'));
+  assert.ok(app.includes('function handleRoundTimeout()'));
+  assert.ok(css.includes('grid-template-columns:repeat(4,minmax(0,1fr))!important'));
+});
+test('menu displays live total score, best score and the illustrated eagle', () => {
+  assert.ok(html.includes('src="eagle-menu.webp"'));
+  assert.ok(html.includes('id="menu-total-score"'));
+  assert.ok(html.includes('id="menu-best-score"'));
+  assert.ok(html.includes('id="menu-player-scores"'));
+  assert.ok(app.includes('function refreshMenuScore()'));
+  assert.ok(app.includes('refreshMenuScore();'));
+  assert.ok(css.includes('.menu-eagle'));
+});
+test('timeout overlay advances to the next round without awarding a no-guess score', () => {
+  assert.ok(html.includes('id="timeout-overlay"'));
+  assert.ok(html.includes('id="timeout-next"'));
+  assert.ok(app.includes("$('timeout-next').addEventListener('click'"));
+  assert.ok(app.includes("if (!twoPlayerMode && selectedGuess)"));
+  assert.ok(css.includes('.timeout-overlay.is-hidden'));
+});

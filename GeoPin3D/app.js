@@ -9,6 +9,7 @@
   const PROGRESS_STORAGE = 'geopin3d.progress.v5';
   const STAGE_RECORDS_STORAGE = 'geopin3d.stageRecords.v1';
   const STAGE_PAGE_SIZE = 30;
+  const ROUND_LIMIT_SECONDS = 180;
   let stageOverviewPage = 0;
   let stageOverviewSwipeConsumed = false;
   let twoPlayerMode = false;
@@ -38,6 +39,7 @@
   let roundTimerInterval = null;
   let roundTimerStartedAt = 0;
   let roundTimerElapsedMs = 0;
+  let roundTimerExpiring = false;
   let viewer = null;
   let buildings = null;
   let buildingsAvailable = false;
@@ -70,11 +72,19 @@
 
   function renderRoundTimer() {
     const elapsed = roundTimerElapsedMs + (roundTimerStartedAt ? Date.now() - roundTimerStartedAt : 0);
-    const totalSeconds = Math.floor(Math.max(0, elapsed) / 1000);
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
+    const elapsedSeconds = Math.floor(Math.max(0, elapsed) / 1000);
     const label = $('round-timer');
-    if (label) label.textContent = timerDigits(minutes) + ':' + timerDigits(seconds);
+    if (roundTimerStartedAt && !stageAnswered && elapsedSeconds >= ROUND_LIMIT_SECONDS) {
+      handleRoundTimeout();
+      return;
+    }
+    const remaining = Math.max(1, ROUND_LIMIT_SECONDS - elapsedSeconds);
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining % 60;
+    if (label) {
+      label.textContent = timerDigits(minutes) + ':' + timerDigits(seconds);
+      label.classList.toggle('is-urgent', remaining <= 10);
+    }
   }
 
   function resetRoundTimer() {
@@ -82,12 +92,14 @@
     roundTimerInterval = null;
     roundTimerStartedAt = 0;
     roundTimerElapsedMs = 0;
+    roundTimerExpiring = false;
     renderRoundTimer();
   }
 
   function startRoundTimer() {
     if (stageAnswered || roundTimerStartedAt) return;
     roundTimerStartedAt = Date.now();
+    roundTimerExpiring = false;
     renderRoundTimer();
     roundTimerInterval = window.setInterval(renderRoundTimer, 250);
   }
@@ -100,6 +112,54 @@
     if (roundTimerInterval !== null) window.clearInterval(roundTimerInterval);
     roundTimerInterval = null;
     renderRoundTimer();
+  }
+
+
+  function handleRoundTimeout() {
+    if (stageAnswered || roundTimerExpiring) return;
+    roundTimerExpiring = true;
+
+    // A selected single-player guess counts if the clock expires before the
+    // confirmation tap; it was still found within the three-minute window.
+    if (!twoPlayerMode && selectedGuess) {
+      openResult();
+      return;
+    }
+
+    stageAnswered = true;
+    if (roundTimerStartedAt) {
+      roundTimerElapsedMs += Date.now() - roundTimerStartedAt;
+      roundTimerStartedAt = 0;
+    }
+    if (roundTimerInterval !== null) window.clearInterval(roundTimerInterval);
+    roundTimerInterval = null;
+    renderRoundTimer();
+    closeGuessMap();
+
+    let message = 'در سه دقیقه فرصت حدس‌زدن تمام شد؛ برای این راند امتیازی ثبت نشد.';
+    if (twoPlayerMode) {
+      const target = currentStage().target;
+      const guess1 = twoPlayerRoundGuesses[1];
+      const guess2 = twoPlayerRoundGuesses[2];
+      const points1 = guess1 ? Core.scoreFromDistance(Core.distanceKm(guess1, target)) : 0;
+      const points2 = guess2 ? Core.scoreFromDistance(Core.distanceKm(guess2, target)) : 0;
+      twoPlayerRoundPoints = { 1: points1, 2: points2 };
+      twoPlayerScores[1] += points1;
+      twoPlayerScores[2] += points2;
+      runScore = twoPlayerScores[1] + twoPlayerScores[2];
+      message = 'زمان تمام شد. امتیاز بازیکن اول: ' + fa(points1) +
+        ' و امتیاز بازیکن دوم: ' + fa(points2) + '.';
+      const previousRun = Number(localStorage.getItem(BEST_RUN_STORAGE) || 0);
+      if (runScore > previousRun) localStorage.setItem(BEST_RUN_STORAGE, String(runScore));
+      updateBestScore();
+    }
+
+    $('run-score').textContent = fa(runScore);
+    $('timeout-score').textContent = fa(runScore);
+    $('timeout-message').textContent = message;
+    $('timeout-overlay').classList.remove('is-hidden');
+    $('result-overlay').classList.add('is-hidden');
+    setStatus('زمان راند تمام شد؛ می‌توانی به مرحله بعد بروی.', 'warning');
   }
 
   function updateCompassHeading(value) {
@@ -481,6 +541,8 @@
     $('confirm-guess').classList.add('is-hidden');
     $('result-overlay').classList.add('is-hidden');
     $('finish-card').classList.add('is-hidden');
+    $('timeout-overlay').classList.add('is-hidden');
+    $('run-score').textContent = fa(runScore);
     $('map-instruction').textContent = twoPlayerMode
       ? 'لمس اول برای بازیکن ۱؛ لمس دوم برای بازیکن ۲.'
       : 'نقطه حدست را روی نقشه انتخاب کن.';
@@ -997,8 +1059,20 @@
       : 'بازی تک‌نفره فعال شد.', 'success');
   }
 
+  function refreshMenuScore() {
+    $('menu-total-score').textContent = fa(runScore);
+    $('menu-best-score').textContent = fa(Number(localStorage.getItem(BEST_RUN_STORAGE) || 0));
+    const playerPanel = $('menu-player-scores');
+    if (playerPanel) {
+      playerPanel.classList.toggle('is-hidden', !twoPlayerMode);
+      $('menu-player-one-score').textContent = fa(twoPlayerScores[1]);
+      $('menu-player-two-score').textContent = fa(twoPlayerScores[2]);
+    }
+  }
+
   function openGameMenu() {
     updateTwoPlayerControls();
+    refreshMenuScore();
     $('game-menu-overlay').classList.remove('is-hidden');
   }
 
@@ -1024,6 +1098,10 @@
     });
     $('map-layer-standard').addEventListener('click', () => setMapLayer('standard'));
     $('map-layer-satellite').addEventListener('click', () => setMapLayer('satellite'));
+    $('timeout-next').addEventListener('click', () => {
+      $('timeout-overlay').classList.add('is-hidden');
+      nextStage();
+    });
     $('menu-resume').addEventListener('click', closeGameMenu);
     $('menu-close').addEventListener('click', closeGameMenu);
     $('menu-two-player').addEventListener('click', toggleTwoPlayerMode);

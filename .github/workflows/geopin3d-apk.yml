@@ -66,6 +66,7 @@ jobs:
           cp GeoPin3D/stages.js app/src/main/assets/stages.js
           cp GeoPin3D/countries.js app/src/main/assets/countries.js
           cp GeoPin3D/eagle-mascot.svg app/src/main/assets/eagle-mascot.svg
+          cp GeoPin3D/eagle-menu.webp app/src/main/assets/eagle-menu.webp
           cp GeoPin3D/app-icon.svg app/src/main/assets/app-icon.svg
           python -m pip install --disable-pip-version-check Pillow
           python - <<'PY'
@@ -130,8 +131,8 @@ jobs:
                   applicationId 'com.miladgeo.geopin3d'
                   minSdk 23
                   targetSdk 35
-                  versionCode 25
-                  versionName '2.3.2'
+                  versionCode 26
+                  versionName '2.4.0'
               }
 
               compileOptions {
@@ -185,6 +186,7 @@ jobs:
           test -s app/src/main/assets/leaflet/leaflet.css
           test -s app/src/main/assets/countries.js
           test -s app/src/main/assets/eagle-mascot.svg
+          test -s app/src/main/assets/eagle-menu.webp
           test -s app/src/main/assets/app-icon.svg
           test -s app/src/main/res/drawable-nodpi/ic_geopin.jpg
           grep -q 'startGame()' app/src/main/assets/app.js
