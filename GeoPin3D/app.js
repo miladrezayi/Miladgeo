@@ -98,10 +98,10 @@
     const zoom = map.getZoom();
     const bounds = map.getBounds();
     const size = map.getSize();
-    const cellWidth = zoom < 3 ? 76 : zoom < 5 ? 68 : 58;
-    const cellHeight = zoom < 3 ? 34 : 31;
+    const cellWidth = zoom < 3 ? 48 : zoom < 5 ? 58 : 64;
+    const cellHeight = zoom < 3 ? 25 : 29;
     const occupied = new Set();
-    const maxLabels = zoom < 3 ? 22 : zoom < 4.5 ? 58 : 110;
+    const maxLabels = zoom < 3 ? 72 : zoom < 4.5 ? 105 : 150;
     let shown = 0;
     for (const country of countries) {
       const point = L.latLng(country.lat, country.lng);
@@ -141,7 +141,9 @@
       crossOrigin: true
     }).addTo(map);
 
-    countryLabelLayer = null;
+    countryLabelLayer = L.layerGroup().addTo(map);
+    map.on('moveend zoomend resize', renderCountryLabels);
+    map.whenReady(renderCountryLabels);
 
     map.on('click', event => {
       if (stageAnswered || !event.latlng) return;
