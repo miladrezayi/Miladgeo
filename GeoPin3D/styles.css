@@ -487,3 +487,11 @@ body{height:100dvh;min-height:0;overflow:hidden}
 .stage-grid{touch-action:pan-y}
 .stage-swipe-hint{margin-top:7px;text-align:center;color:rgba(255,215,238,.68);font-size:9px;line-height:1.5;pointer-events:none}
 .stage-overview-footer button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+/* Persian menu and local pass-and-play two-player mode */
+.two-player-turn-indicator{align-self:center;white-space:nowrap;margin-inline-start:8px;padding:5px 9px;border-radius:12px;border:1px solid rgba(255,215,106,.48);background:rgba(255,188,74,.12);color:#ffe6a5;font-size:10px;font-weight:900}
+.two-player-turn-indicator.is-hidden{display:none!important}
+.two-player-menu-button{border-color:rgba(255,215,106,.52)!important;color:#ffe8a6!important;background:linear-gradient(110deg,rgba(170,83,22,.20),rgba(174,35,135,.20))!important}
+.game-menu-dialog{direction:rtl;text-align:right}
+.game-menu-dialog h2{text-align:right}
+.menu-dialog-button{direction:rtl;text-align:center}
