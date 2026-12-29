@@ -390,3 +390,17 @@ test('the expanded city destinations contain 500 sequential stages with valid co
   assert.equal(new Set(allStages.map(stage => stage.id)).size, 500);
   assert.ok(allStages.slice(200).every(stage => stage.name === 'مرکز شهر'));
 });
+
+
+test('Cafe Bazaar release is signed with the established MiladGeo upload keystore', () => {
+  assert.ok(wf.includes('secrets.KEYSTORE_BASE64'));
+  assert.ok(wf.includes('secrets.KEYSTORE_PASSWORD'));
+  assert.ok(wf.includes('secrets.KEY_PASSWORD'));
+  assert.ok(wf.includes('geomatic-pro-upload.jks'));
+  assert.ok(wf.includes('keyAlias "geometric-upload"'));
+  assert.ok(wf.includes('signingConfig signingConfigs.release'));
+  assert.ok(wf.includes('assembleRelease'));
+  assert.ok(wf.includes('apksigner verify --verbose --print-certs'));
+  assert.ok(wf.includes('app/build/outputs/apk/release/app-release.apk'));
+  assert.ok(!wf.includes('assembleDebug'));
+});

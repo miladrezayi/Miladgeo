@@ -41,6 +41,19 @@ jobs:
         with:
           gradle-version: '8.10.2'
 
+      - name: Restore MiladGeo release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "Required GitHub secret KEYSTORE_BASE64 is missing."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > geomatic-pro-upload.jks
+          test -s geomatic-pro-upload.jks
+          chmod 600 geomatic-pro-upload.jks
+
       - name: Run game logic tests
         run: |
           set -euo pipefail
@@ -137,8 +150,8 @@ jobs:
                   applicationId 'com.miladgeo.geopin3d'
                   minSdk 23
                   targetSdk 35
-                  versionCode 28
-                  versionName '2.6.0'
+                  versionCode 29
+                  versionName '2.6.1'
               }
 
               compileOptions {
@@ -146,8 +159,21 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
 
+              signingConfigs {
+                  release {
+                      storeFile rootProject.file("geomatic-pro-upload.jks")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias "geometric-upload"
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+
               buildTypes {
-                  release { minifyEnabled false }
+                  release {
+                      minifyEnabled false
+                      shrinkResources false
+                      signingConfig signingConfigs.release
+                  }
                   debug { minifyEnabled false }
               }
           }
@@ -201,23 +227,35 @@ jobs:
           grep -q 'appassets.androidplatform.net/assets/index.html' app/src/main/java/com/miladgeo/geopin3d/MainActivity.java
           grep -q 'android.permission.INTERNET' app/src/main/AndroidManifest.xml
 
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug --stacktrace
-
-      - name: Verify APK
+      - name: Build signed Release APK
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           set -euo pipefail
-          APK='app/build/outputs/apk/debug/app-debug.apk'
+          if [ -z "${KEYSTORE_PASSWORD:-}" ] || [ -z "${KEY_PASSWORD:-}" ]; then
+            echo "Required MiladGeo signing password secrets are missing."
+            exit 1
+          fi
+          gradle --no-daemon clean assembleRelease --stacktrace
+
+      - name: Verify signed Release APK
+        run: |
+          set -euo pipefail
+          APK='app/build/outputs/apk/release/app-release.apk'
           test -s "$APK"
           ls -lh "$APK"
           unzip -l "$APK" | grep -q 'assets/cesium/Cesium.js'
           unzip -l "$APK" | grep -q 'assets/leaflet/leaflet.js'
           for f in 01-nocturne-chopin.mp3 02-clair-de-lune.mp3 03-gymnopedie-no-1.mp3; do unzip -l "$APK" | grep -q "assets/music/$f"; done
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
 
-      - name: Upload installable APK
+      - name: Upload signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: GeogussrPro-Android-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: GeogussrPro-Android-Release-APK
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
