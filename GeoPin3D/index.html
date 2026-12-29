@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="cesium/Widgets/widgets.css">
   <link rel="stylesheet" href="leaflet/leaflet.css">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -44,12 +43,8 @@
               <span class="live-tag"><i></i> سه‌بعدی زنده</span>
             </div>
             <div class="scene-frame">
-              <div id="cesium-viewer" aria-label="نمای سه‌بعدی موقعیت ناشناس"></div>
               <iframe id="streetview-frame" class="streetview-frame is-hidden" title="نمای خیابانی ۳۶۰ درجه گوگل" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
               <div id="scene-loading" class="scene-overlay"><div class="loader"></div><b>در حال بارگذاری دنیای سه‌بعدی…</b><small>برای دریافت مدل شهر به اینترنت نیاز است.</small></div>
-              <div class="scene-corner">OPEN 3D WORLD</div>
-              <button id="recenter-scene" class="scene-control" type="button" title="نمای دوباره مکان">◎</button>
-              <button id="streetview-toggle" class="scene-mode-control" type="button">نمای خیابانی ۳۶۰°</button>
             </div>
           </section>
 
@@ -92,7 +87,6 @@
     <footer class="app-footer"><span>GeoPin 3D</span><span>بازی مستقل جغرافیایی</span><span>نیازمند اینترنت · بدون ثبت‌نام و کلید API</span></footer>
   </div>
 
-  <script src="cesium/Cesium.js"></script>
   <script src="leaflet/leaflet.js"></script>
   <script src="geo-core.js"></script>
   <script src="stages.js"></script>
