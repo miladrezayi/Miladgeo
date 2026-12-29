@@ -29,7 +29,7 @@
       <section id="game-screen" class="game-screen">
         <div class="game-heading">
           <div>
-            <h1>مرحله <strong id="stage-number">۱</strong> <small>از <span id="stage-count">۱۰۰</span></small></h1>
+            <h1>مرحله <strong id="stage-number">۱</strong> <small>از <span id="stage-count">۱۵۰</span></small></h1>
           </div>
           <div class="score-pill"><span>امتیاز این بازی</span><strong id="run-score">۰</strong></div>
         </div>
@@ -59,19 +59,6 @@
           </section>
         </div>
 
-        <section id="result-card" class="result-card is-hidden" aria-live="polite">
-          <div class="eagle-guide-wrap"><img class="eagle-guide" src="eagle-mascot.svg" alt="عقاب راهنمای GeoPin"><span>عقاب راهنمای تو</span></div>
-          <div class="result-top"><div><span class="section-kicker">نتیجه مرحله</span><h2 id="result-title">آفرین!</h2></div><div class="earned-points"><strong id="earned-points">۰</strong><span>امتیاز</span></div></div>
-          <div class="result-total"><span>امتیاز کل بازی</span><strong id="total-earned-score">۰</strong></div>
-          <div class="result-metrics">
-            <div><span>فاصله تا نقطه واقعی</span><strong id="distance-value">—</strong></div>
-            <div><span>کشور</span><strong id="country-value">—</strong></div>
-            <div><span>شهر</span><strong id="city-value">—</strong></div>
-          </div>
-          <div class="result-note" id="result-note">نقطه واقعی و حدس تو روی نقشه مشخص شده‌اند.</div>
-          <button id="next-stage" class="primary-button" type="button" aria-label="رفتن به مرحله بعدی"><span>مرحله بعدی</span><b aria-hidden="true">←</b></button>
-        </section>
-
         <section id="finish-card" class="finish-card is-hidden">
           <div class="finish-medal">✦</div>
           <span class="section-kicker">پایان مراحل بازی</span>
@@ -85,6 +72,30 @@
       </section>
     </main>
 
+
+  <div id="result-overlay" class="result-overlay is-hidden" role="presentation">
+    <section id="result-card" class="result-card" aria-live="polite">
+          <div class="eagle-guide-wrap"><img class="eagle-guide" src="eagle-mascot.svg" alt="عقاب راهنمای GeoPin"><span>عقاب راهنمای تو</span></div>
+          <div class="result-top"><div><span class="section-kicker">نتیجه مرحله</span><h2 id="result-title">آفرین!</h2></div><div class="earned-points"><strong id="earned-points">۰</strong><span>امتیاز</span></div></div>
+          <div class="result-total"><span>امتیاز کل بازی</span><strong id="total-earned-score">۰</strong></div>
+          <div class="result-stars" id="result-stars" aria-label="ستاره‌های این مرحله">☆☆☆</div>
+          <div class="result-metrics">
+            <div><span>فاصله تا نقطه واقعی</span><strong id="distance-value">—</strong></div>
+            <div><span>کشور</span><strong id="country-value">—</strong></div>
+            <div><span>شهر</span><strong id="city-value">—</strong></div>
+          </div>
+          <div class="result-note" id="result-note">نقطه واقعی و حدس تو روی نقشه مشخص شده‌اند.</div>
+          <button id="next-stage" class="primary-button" type="button" aria-label="رفتن به مرحله بعدی"><span>مرحله بعدی</span><b aria-hidden="true">←</b></button>
+        </section>
+  </div>
+  <div id="stage-overview-overlay" class="stage-overview-overlay is-hidden">
+    <section class="stage-overview-dialog" role="dialog" aria-modal="true" aria-labelledby="stage-overview-title">
+      <header class="stage-overview-header"><div><span class="section-kicker">GEO PIN 3D</span><h2 id="stage-overview-title">STAGE OVERVIEW</h2><p>۱۵۰ مرحله · هر صفحه ۳۰ مرحله</p></div><button id="stage-overview-close" class="overview-close" type="button" aria-label="بستن">×</button></header>
+      <div class="stage-legend"><span>★★★ سه ستاره</span><span>★★☆ دو ستاره</span><span>★☆☆ یک ستاره</span><span>🔒 قفل</span></div>
+      <div id="stage-grid" class="stage-grid" aria-live="polite"></div>
+      <footer class="stage-overview-footer"><button id="stage-page-prev" type="button">قبلی</button><strong id="stage-page-label">۱ / ۵</strong><button id="stage-page-next" type="button">بعدی</button></footer>
+    </section>
+  </div>
   <nav class="bottom-actions" aria-label="Game navigation">
     <button id="menu-button" class="bottom-action-btn menu-action" type="button">MENU</button>
     <button id="exit-button" class="bottom-action-btn exit-action" type="button">EXIT</button>
@@ -98,6 +109,7 @@
       <span class="section-kicker">GEOPIN 3D</span>
       <h2 id="game-menu-title">GAME MENU</h2>
       <button id="menu-resume" class="primary-button menu-dialog-button" type="button"><span>CONTINUE GAME</span><b>▶</b></button>
+      <button id="menu-stages" class="secondary-button menu-dialog-button" type="button">STAGE OVERVIEW</button>
       <button id="menu-restart" class="secondary-button menu-dialog-button" type="button">RESTART GAME</button>
       <button id="menu-exit" class="secondary-button menu-dialog-button exit-menu-button" type="button">EXIT GAME</button>
     </section>
