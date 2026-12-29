@@ -67,6 +67,7 @@ jobs:
           cp GeoPin3D/countries.js app/src/main/assets/countries.js
           cp GeoPin3D/eagle-mascot.svg app/src/main/assets/eagle-mascot.svg
           cp GeoPin3D/app-icon.svg app/src/main/assets/app-icon.svg
+          cp GeoPin3D/app-icon.jpg app/src/main/res/drawable-nodpi/ic_geopin.jpg
           cp GeoPin3D/android/MainActivity.java app/src/main/java/com/miladgeo/geopin3d/MainActivity.java
 
           # Re:Earth Buildings uses the current 3D Tiles 1.1 + glTF extension set.
@@ -116,8 +117,8 @@ jobs:
                   applicationId 'com.miladgeo.geopin3d'
                   minSdk 23
                   targetSdk 35
-                  versionCode 17
-                  versionName '1.8.0'
+                  versionCode 18
+                  versionName '1.9.0'
               }
 
               compileOptions {
@@ -161,12 +162,6 @@ jobs:
           </manifest>
           MANIFEST
 
-          python -m pip install --disable-pip-version-check cairosvg
-          python - <<'PY'
-          import cairosvg
-          cairosvg.svg2png(url='GeoPin3D/app-icon.svg', write_to='app/src/main/res/drawable-nodpi/ic_geopin.png', output_width=512, output_height=512)
-          PY
-
       - name: Verify packaged files and no setup gate
         run: |
           set -euo pipefail
@@ -178,7 +173,7 @@ jobs:
           test -s app/src/main/assets/countries.js
           test -s app/src/main/assets/eagle-mascot.svg
           test -s app/src/main/assets/app-icon.svg
-          test -s app/src/main/res/drawable-nodpi/ic_geopin.png
+          test -s app/src/main/res/drawable-nodpi/ic_geopin.jpg
           grep -q 'startGame()' app/src/main/assets/app.js
           ! grep -Eq 'api-key-input|connect-button|AIza[0-9A-Za-z_-]{20,}' app/src/main/assets/index.html app/src/main/assets/app.js
           grep -q 'appassets.androidplatform.net/assets/index.html' app/src/main/java/com/miladgeo/geopin3d/MainActivity.java
