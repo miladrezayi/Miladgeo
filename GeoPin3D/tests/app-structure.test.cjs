@@ -8,6 +8,7 @@ const html = fs.readFileSync(path.join(base, 'index.html'), 'utf8');
 const app = fs.readFileSync(path.join(base, 'app.js'), 'utf8');
 const css = fs.readFileSync(path.join(base, 'styles.css'), 'utf8');
 const native = fs.readFileSync(path.join(base, 'android/MainActivity.java'), 'utf8');
+const wf = fs.readFileSync(path.join(base, '..', '.github/workflows/geopin3d-apk.yml'), 'utf8');
 
 test('all literal DOM ids referenced by the game controller exist in the page', () => {
   const ids = [...app.matchAll(/\$\('([^']+)'\)/g)].map(match => match[1]);
