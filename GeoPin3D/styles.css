@@ -541,11 +541,16 @@ body{height:100dvh;min-height:0;overflow:hidden}
   --theme-button-solid:#777b4b;--theme-button-border:#4b5030;--theme-button-text:#f7f7eb
 }
 :root[data-game-theme="digital"]{
-  color-scheme:light;--bg:#e0e4e7;--panel:#f0f2f4;--panel-2:#d2d8dc;--line:#7a858d;--text:#111820;--muted:#58636b;
-  --cyan:#596a75;--cyan-2:#9daab2;--gold:#727e86;--green:#596d62;--danger:#985c62;--shadow:0 14px 34px rgba(40,50,58,.17);
-  --theme-page:radial-gradient(ellipse at 18% 10%,rgba(255,255,255,.92),transparent 38%),linear-gradient(90deg,rgba(124,135,143,.12) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(rgba(124,135,143,.12) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(145deg,#eef1f3,#d1d7dc 52%,#e0e4e7);
-  --theme-card:linear-gradient(145deg,#f5f7f8,#d8dee2);--theme-button:linear-gradient(145deg,#eef1f3,#a3adb4 58%,#d8dee2);
-  --theme-button-solid:#a3adb4;--theme-button-border:#7a858d;--theme-button-text:#111111
+  color-scheme:light;
+  --bg:#222722;--panel:#aeb6a0;--panel-2:#d3d6cb;--line:#59665a;
+  --text:#172018;--muted:#414b3e;
+  --cyan:#315b39;--cyan-2:#1e5130;--gold:#8fbe62;--green:#1e5130;--danger:#8c3834;
+  --shadow:0 14px 34px rgba(20,30,20,.24);
+  --theme-page:repeating-linear-gradient(0deg,rgba(20,28,18,.025) 0 1px,transparent 1px 4px),radial-gradient(ellipse at 50% 20%,rgba(230,235,215,.32),transparent 58%),linear-gradient(145deg,#c5cbbf,#7d8879 7%,#4b574b 13%,#222a22 18%,#171c17 82%,#4e594d 90%,#aab3a4);
+  --theme-card:linear-gradient(145deg,#eef2ea 0%,#d3dbce 48%,#aebbad 100%);
+  --theme-button:linear-gradient(145deg,#eef2ea 0%,#d3dbce 48%,#aebbad 100%);
+  --theme-button-solid:linear-gradient(145deg,#315b39,#1e5130);
+  --theme-button-border:#4d5b4d;--theme-button-text:#172018
 }
 :root[data-game-theme="white"]{
   color-scheme:light;--bg:#f5fbff;--panel:#ffffff;--panel-2:#e9f1f7;--line:#bdcfdd;--text:#253644;--muted:#667b8b;
@@ -629,6 +634,6 @@ html[data-game-theme] .theme-swatch{border-color:var(--theme-button-border)}
 .theme-swatch[data-preview="silver"]{background:linear-gradient(145deg,#fff,#aebac5)}
 .theme-swatch[data-preview="graphiteMarble"]{background:linear-gradient(145deg,#f4f6f3,#aab5ae)}
 .theme-swatch[data-preview="muddyGreen"]{background:radial-gradient(ellipse at 30% 30%,#aaa879 0 20%,transparent 40%),linear-gradient(145deg,#85895b,#62683f)}
-.theme-swatch[data-preview="digital"]{background:linear-gradient(90deg,#7c878f 1px,transparent 1px) 0 0/8px 8px,linear-gradient(#7c878f 1px,transparent 1px) 0 0/8px 8px,#e0e4e7}
+.theme-swatch[data-preview="digital"]{background:repeating-linear-gradient(0deg,rgba(20,28,18,.08) 0 1px,transparent 1px 4px),linear-gradient(145deg,#eef2ea 0%,#d3dbce 48%,#aebbad 100%);border-color:#4d5b4d}
 .theme-swatch[data-preview="white"]{background:linear-gradient(145deg,#fff,#e5eef5)}
 html[data-game-theme] .game-menu-dialog{max-height:calc(100dvh - 28px);overflow-y:auto;overscroll-behavior:contain}
