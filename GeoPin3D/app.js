@@ -160,7 +160,7 @@
       } else {
         guessMarker.setLatLng(event.latlng);
       }
-      $('submit-guess').disabled = false;
+      $('confirm-guess').classList.remove('is-hidden');
       $('map-instruction').textContent = 'حدس ثبت شد؛ برای تغییر، نقطه دیگری را انتخاب کن.';
     });
     return map;
@@ -282,13 +282,13 @@
     $('stage-count').textContent = fa(stages.length);
     $('progress-bar').style.width = `${((index + 1) / stages.length) * 100}%`;
     $('run-score').textContent = fa(runScore);
-    $('submit-guess').disabled = true;
+    $('confirm-guess').classList.add('is-hidden');
     $('result-card').classList.add('is-hidden');
     $('finish-card').classList.add('is-hidden');
     $('map-instruction').textContent = 'نقطه حدست را روی نقشه انتخاب کن.';
     if (map) {
       map.setView([20, 0], 2, { animate: false });
-      setTimeout(() => map.invalidateSize(), 80);
+      setTimeout(() => map.invalidateSize(), 120);
     }
     flyToCurrentStage();
     updateStreetView();
@@ -387,6 +387,7 @@
     saveProgress();
 
     $('earned-points').textContent = fa(points);
+    $('total-earned-score').textContent = fa(runScore);
     $('distance-value').textContent = Core.formatDistance(distance);
     $('country-value').textContent = stage.country;
     $('city-value').textContent = stage.city;
@@ -394,7 +395,7 @@
     $('result-note').textContent = `مکان واقعی: ${stage.name}، ${stage.city}، ${stage.country}.`;
     $('run-score').textContent = fa(runScore);
     $('map-instruction').textContent = `فاصله: ${Core.formatDistance(distance)}`;
-    $('submit-guess').disabled = true;
+    $('confirm-guess').classList.add('is-hidden');
 
     answerMarker = L.circleMarker([stage.target.lat, stage.target.lng], {
       radius: 9,
@@ -520,7 +521,7 @@
     }
     $('stage-count').textContent = fa(stages.length);
     updateBestScore();
-    $('submit-guess').addEventListener('click', openResult);
+    $('confirm-guess').addEventListener('click', openResult);
     $('next-stage').addEventListener('click', nextStage);
     $('restart-game').addEventListener('click', restartGame);
     $('restart-button').addEventListener('click', restartGame);
