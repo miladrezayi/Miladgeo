@@ -15,6 +15,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
+import androidx.core.view.WindowCompat;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -24,6 +25,7 @@ public class MainActivity extends Activity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
         getWindow().setStatusBarColor(Color.rgb(25, 8, 35));
         getWindow().setNavigationBarColor(Color.rgb(18, 7, 27));
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -36,7 +38,7 @@ public class MainActivity extends Activity {
             .build();
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.rgb(7, 19, 31));
+        webView.setBackgroundColor(Color.rgb(25, 8, 35));
         webView.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
 
         WebSettings settings = webView.getSettings();
