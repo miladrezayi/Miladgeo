@@ -30,12 +30,13 @@ test('the game starts automatically when the page is ready', () => {
   assert.ok(app.includes('startGame();'));
 });
 
-test('no-key 3D and map data providers are configured', () => {
-  assert.ok(app.includes('https://buildings.reearth.land/tileset.json'));
-  assert.ok(app.includes('https://terrain.reearth.land/cesium-mesh/ellipsoid'));
-  assert.ok(app.includes('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'));
-  assert.ok(!app.includes('googleapis.com'));
-  assert.ok(!app.includes('tile.googleapis.com'));
+test('the game opens directly in Google Street View without a 3D globe mode', () => {
+  assert.ok(html.includes('id="streetview-frame"'));
+  assert.ok(app.includes("let streetViewMode = true;"));
+  assert.ok(app.includes("output=svembed"));
+  assert.ok(!html.includes('cesium-viewer'));
+  assert.ok(!html.includes('streetview-toggle'));
+  assert.ok(!app.includes('await Promise.allSettled([initializeMap(), initialize3D()])'));
 });
 
 test('country names are available on the guess map and can focus the map', () => {
@@ -45,15 +46,11 @@ test('country names are available on the guess map and can focus the map', () =>
   assert.ok(app.includes('focusCountry'));
 });
 
-test('a missing 3D buildings service does not leave the scene hidden behind an error overlay', () => {
-  assert.ok(app.includes('hideSceneMessage();'));
-  assert.ok(app.includes('images are still active') || app.includes('تصاویر ماهواره‌ای همچنان فعال‌اند'));
-});
-
-test('street view panorama mode is wired to the current stage coordinates', () => {
+test('Street View panorama mode is wired to the current stage coordinates', () => {
   assert.ok(html.includes('id="streetview-frame"'));
   assert.ok(app.includes('output=svembed'));
   assert.ok(app.includes('updateStreetView'));
+  assert.ok(app.includes('streetViewMode = true;'));
 });
 
 test('stage progress and score are persisted and restored after reopening', () => {
