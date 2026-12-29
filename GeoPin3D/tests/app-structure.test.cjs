@@ -400,7 +400,8 @@ test('Cafe Bazaar release is signed with the established MiladGeo upload keystor
   assert.ok(wf.includes('keyAlias "geometric-upload"'));
   assert.ok(wf.includes('signingConfig signingConfigs.release'));
   assert.ok(wf.includes('assembleRelease'));
-  assert.ok(wf.includes('apksigner verify --verbose --print-certs'));
+  assert.ok(wf.includes('-name apksigner'));
+  assert.ok(wf.includes('verify --verbose --print-certs "$APK"'));
   assert.ok(wf.includes('app/build/outputs/apk/release/app-release.apk'));
   assert.ok(!wf.includes('assembleDebug'));
 });
