@@ -5,3 +5,14 @@
 
 
 .intro-line{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:12px 15px;border:1px solid rgba(56,212,203,.18);border-radius:13px;background:rgba(12,36,49,.66)}.intro-line p{margin:0;color:#9eb7c6;font-size:10px;line-height:1.8}.credit-line,.map-credit{font-size:8px;color:#829bad;line-height:1.8;margin-top:7px}.game-status{min-height:19px;color:#829bad;font-size:9px;text-align:center;margin:12px 0 0}.game-status.success{color:#69dfa7}.game-status.warning{color:#f5c36b}.game-status.error{color:#ff9d8e}.leaflet-container{font-family:Vazirmatn,Tahoma,sans-serif;background:#14283a}.leaflet-control-attribution{font-size:9px!important;line-height:1.4!important}.leaflet-control-zoom a{color:#102638!important}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#0d1e2d;color:#eff7fc}.cesium-viewer-bottom{bottom:5px!important;left:5px!important;right:auto!important}.cesium-widget-credits{background:rgba(4,14,23,.78)!important;border-radius:5px;padding:2px 5px!important}.cesium-viewer .cesium-widget-credits a{color:#e2f1f8!important}.cesium-viewer .cesium-widget-credits span{color:#d4e6ed!important}@media(max-width:650px){.intro-line{display:block}.intro-line p{margin-top:5px}.scene-frame,.guess-map{height:340px}.credit-line{font-size:7px}}
+
+
+/* Satellite map country labels and selector */
+.country-picker-row{margin:0 0 10px}
+.country-picker-row label{display:block;margin:0 0 6px;color:#a9c0cd;font-size:10px;font-weight:700}
+.country-picker{display:block;width:100%;min-height:40px;padding:0 12px;border:1px solid rgba(117,162,184,.26);border-radius:10px;background:#102638;color:#eff7fc;font:inherit;font-size:11px;outline:none}
+.country-picker:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,212,203,.1)}
+.country-label-icon{background:transparent!important;border:0!important}
+.country-name-tag{display:block;width:max-content;max-width:116px;padding:3px 7px;border:1px solid rgba(8,25,36,.7);border-radius:7px;background:rgba(5,18,28,.78);color:#fff;font-family:Vazirmatn,Tahoma,sans-serif;font-size:9px;font-weight:800;line-height:1.4;text-align:center;white-space:nowrap;direction:rtl;transform:translate(-50%,-50%);box-shadow:0 2px 9px rgba(0,0,0,.34);cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.country-name-tag.is-selected{background:rgba(18,142,136,.94);border-color:#73f2e4;color:#fff;box-shadow:0 0 0 2px rgba(56,212,203,.24),0 2px 10px rgba(0,0,0,.35)}
+@media(max-width:520px){.country-picker-row label{font-size:9px}.country-picker{min-height:38px;font-size:10px}.country-name-tag{font-size:8px;padding:2px 5px;max-width:98px}}
