@@ -57,7 +57,7 @@
     { id: 54, name: "کانال بزرگ", country: "ایتالیا", city: "ونیز", target: { lat: 45.4408, lng: 12.3155 }, heading: 47, pitch: -48, height: 1980, difficulty: "حرفه‌ای" },
     { id: 55, name: "ماچو پیچو", country: "پرو", city: "ماچو پیچو", target: { lat: -13.1631, lng: -72.545 }, heading: 126, pitch: -48, height: 2340, difficulty: "حرفه‌ای" },
     { id: 56, name: "گرند کنیون", country: "آمریکا", city: "آریزونا", target: { lat: 36.0544, lng: -112.1401 }, heading: 48, pitch: -48, height: 2520, difficulty: "حرفه‌ای" },
-    { id: 57, name: "اورست", country: "نپال", city: "اورست", target: { lat: 27.9881, lng: 86.925 }, heading: 95, pitch: -48, height: 1800, difficulty: "حرفه‌ای" },
+    { id: 57, name: "اورست", country: "نپال و چین", city: "قله اورست", target: { lat: 27.9881, lng: 86.925 }, heading: 95, pitch: -48, height: 1800, difficulty: "حرفه‌ای" },
     { id: 58, name: "اسکله ویاداکت", country: "نیوزیلند", city: "اوکلند", target: { lat: -36.8416, lng: 174.7633 }, heading: 114, pitch: -48, height: 1800, difficulty: "حرفه‌ای" },
     { id: 59, name: "مرکز شهر", country: "ایسلند", city: "ریکیاویک", target: { lat: 64.1466, lng: -21.9426 }, heading: 161, pitch: -48, height: 1800, difficulty: "حرفه‌ای" },
     { id: 60, name: "مرکز شهر", country: "ژاپن", city: "کیوتو", target: { lat: 35.0116, lng: 135.7681 }, heading: 349, pitch: -48, height: 1800, difficulty: "حرفه‌ای" },
