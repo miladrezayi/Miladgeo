@@ -119,26 +119,44 @@
 
   <div id="game-menu-overlay" class="game-menu-overlay is-hidden">
     <section class="game-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="game-menu-title">
-      <span class="section-kicker">GEOPIN 3D</span>
-      <h2 id="game-menu-title">منوی بازی</h2>
+      <header class="game-menu-header">
+        <div class="game-menu-heading">
+          <span class="section-kicker">GEOPIN 3D</span>
+          <h2 id="game-menu-title">منوی بازی</h2>
+        </div>
+        <button id="menu-close" class="menu-close-button" type="button" aria-label="بستن منو" title="بستن">×</button>
+      </header>
+
       <button id="menu-resume" class="primary-button menu-dialog-button" type="button"><span>ادامه بازی</span><b>▶</b></button>
       <button id="menu-two-player" class="secondary-button menu-dialog-button two-player-menu-button" type="button">فعال‌کردن بازی دونفره</button>
-      <section class="theme-picker" aria-labelledby="theme-picker-title">
-        <h3 id="theme-picker-title">رنگ‌بندی و تم بازی</h3>
-        <p>تم دلخواهت را انتخاب کن؛ انتخاب ذخیره می‌شود.</p>
-        <div id="theme-grid" class="theme-grid">
-          <button type="button" class="theme-option" data-game-theme-choice="original" aria-pressed="true"><span class="theme-swatch" data-preview="original"></span><span>اصلی میلادژیو</span></button>
-          <button type="button" class="theme-option" data-game-theme-choice="green" aria-pressed="false"><span class="theme-swatch" data-preview="green"></span><span>سبز ارتشی</span></button>
-          <button type="button" class="theme-option" data-game-theme-choice="sky" aria-pressed="false"><span class="theme-swatch" data-preview="sky"></span><span>صورتی مرمری</span></button>
-          <button type="button" class="theme-option" data-game-theme-choice="silver" aria-pressed="false"><span class="theme-swatch" data-preview="silver"></span><span>نقره‌ای</span></button>
-          <button type="button" class="theme-option" data-game-theme-choice="graphiteMarble" aria-pressed="false"><span class="theme-swatch" data-preview="graphiteMarble"></span><span>خاکستری مرمری</span></button>
-          <button type="button" class="theme-option" data-game-theme-choice="muddyGreen" aria-pressed="false"><span class="theme-swatch" data-preview="muddyGreen"></span><span>سبز لجنی</span></button>
-          <button type="button" class="theme-option" data-game-theme-choice="digital" aria-pressed="false"><span class="theme-swatch" data-preview="digital"></span><span>دیجیتالی MiladGeo</span></button>
-          <button type="button" class="theme-option" data-game-theme-choice="white" aria-pressed="false"><span class="theme-swatch" data-preview="white"></span><span>سفید براق</span></button>
-        </div>
-      </section>
-      <button id="menu-stages" class="secondary-button menu-dialog-button" type="button">نمای کلی مراحل</button>
-      <button id="menu-restart" class="secondary-button menu-dialog-button" type="button">شروع دوباره</button>
+
+      <details class="appearance-settings">
+        <summary>
+          <span class="appearance-symbol" aria-hidden="true">◈</span>
+          <span class="appearance-copy"><b>ظاهر بازی</b><small id="active-theme-label">بنفش‌ـ‌قرمز</small></span>
+          <span class="appearance-count">۸ تم</span>
+          <span class="appearance-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <section class="theme-picker" aria-labelledby="theme-picker-title">
+          <h3 id="theme-picker-title">رنگ‌بندی و تم بازی</h3>
+          <p>تم دلخواهت را انتخاب کن؛ انتخاب به‌صورت خودکار ذخیره می‌شود.</p>
+          <div id="theme-grid" class="theme-grid">
+            <button type="button" class="theme-option" data-game-theme-choice="original" aria-pressed="true"><span class="theme-swatch" data-preview="original"></span><span>بنفش‌ـ‌قرمز</span></button>
+            <button type="button" class="theme-option" data-game-theme-choice="green" aria-pressed="false"><span class="theme-swatch" data-preview="green"></span><span>سبز ارتشی</span></button>
+            <button type="button" class="theme-option" data-game-theme-choice="sky" aria-pressed="false"><span class="theme-swatch" data-preview="sky"></span><span>صورتی مرمری</span></button>
+            <button type="button" class="theme-option" data-game-theme-choice="silver" aria-pressed="false"><span class="theme-swatch" data-preview="silver"></span><span>نقره‌ای</span></button>
+            <button type="button" class="theme-option" data-game-theme-choice="graphiteMarble" aria-pressed="false"><span class="theme-swatch" data-preview="graphiteMarble"></span><span>خاکستری مرمری</span></button>
+            <button type="button" class="theme-option" data-game-theme-choice="muddyGreen" aria-pressed="false"><span class="theme-swatch" data-preview="muddyGreen"></span><span>سبز لجنی</span></button>
+            <button type="button" class="theme-option" data-game-theme-choice="digital" aria-pressed="false"><span class="theme-swatch" data-preview="digital"></span><span>دیجیتالی MiladGeo</span></button>
+            <button type="button" class="theme-option" data-game-theme-choice="white" aria-pressed="false"><span class="theme-swatch" data-preview="white"></span><span>سفید براق</span></button>
+          </div>
+        </section>
+      </details>
+
+      <div class="menu-secondary-grid">
+        <button id="menu-stages" class="secondary-button menu-dialog-button" type="button">نمای کلی مراحل</button>
+        <button id="menu-restart" class="secondary-button menu-dialog-button" type="button">شروع دوباره</button>
+      </div>
       <button id="menu-exit" class="secondary-button menu-dialog-button exit-menu-button" type="button">خروج از بازی</button>
     </section>
   </div>
