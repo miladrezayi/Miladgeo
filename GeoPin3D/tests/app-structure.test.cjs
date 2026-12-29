@@ -58,7 +58,7 @@ test('Street View panorama mode is wired to the current stage coordinates', () =
 });
 
 test('stage progress and score are persisted and restored after reopening', () => {
-  assert.ok(app.includes("const PROGRESS_STORAGE = 'geopin3d.progress.v3'"));
+  assert.ok(app.includes("const PROGRESS_STORAGE = 'geopin3d.progress.v4'"));
   assert.ok(app.includes('function saveProgress()'));
   assert.ok(app.includes('function loadProgress()'));
   assert.ok(app.includes('beginStage(saved.stageIndex)'));
@@ -153,5 +153,22 @@ test('the 100-stage game includes the eagle guide in the result panel', () => {
   assert.ok(html.includes('عقاب راهنمای تو'));
   assert.ok(css.includes('.eagle-guide'));
   const stages = require(path.join(base, 'stages.js'));
-  assert.equal(stages[99].id, 100);
+  assert.equal(stages.length, 150);
+  assert.equal(stages[149].id, 150);
+});
+
+test('stage overview has a 30-stage five by six grid and page navigation', () => {
+  assert.ok(html.includes('id="stage-overview-overlay"'));
+  assert.ok(html.includes('id="stage-grid"'));
+  assert.ok(html.includes('id="menu-stages"'));
+  assert.match(css, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(css, /grid-template-rows:repeat\(6,minmax\(0,1fr\)\)/);
+  assert.ok(app.includes('STAGE_PAGE_SIZE = 30'));
+  assert.ok(app.includes('function stageStars(points)'));
+  assert.ok(app.includes('function getUnlockedStageCount()'));
+});
+test('result panel is mounted in a dedicated viewport overlay, not inside the clipped game layout', () => {
+  assert.ok(html.includes('id="result-overlay"'));
+  assert.ok(app.includes("$('result-overlay').classList.remove('is-hidden')"));
+  assert.ok(css.includes('.result-overlay #result-card'));
 });
