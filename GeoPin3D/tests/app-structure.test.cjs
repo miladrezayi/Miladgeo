@@ -97,3 +97,16 @@ test('Android system bars are applied as WebView insets', () => {
   assert.match(native, /WindowInsets\.Type\.navigationBars/);
   assert.match(css, /\.bottom-actions\{\s*position:fixed/);
 });
+
+test('compact single-screen layout has map confirmation and glass score modal', () => {
+  assert.ok(html.includes('id="confirm-guess"'));
+  assert.ok(html.includes('id="total-earned-score"'));
+  assert.ok(!html.includes('id="submit-guess"'));
+  assert.match(app, /\$\('confirm-guess'\)\.addEventListener\('click', openResult\)/);
+  assert.match(app, /\$\('total-earned-score'\)\.textContent = fa\(runScore\)/);
+  assert.match(css, /grid-template-rows:minmax\(0,1fr\) minmax\(0,1fr\)/);
+  assert.match(css, /overflow:hidden/);
+  assert.match(css, /backdrop-filter:blur\(12px\)/);
+  assert.match(css, /#ff5aa8/);
+  assert.match(css, /#c13cff/);
+});
