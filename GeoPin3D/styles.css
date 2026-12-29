@@ -1021,3 +1021,42 @@ body{height:100%!important;min-height:0!important}
 .timeout-score-row small{font-size:9px;color:#e5c7e9}
 .timeout-score-row strong{font-size:19px;color:#ffe08b}
 @media(max-height:700px){.menu-eagle{width:104px;height:108px}.game-menu-dialog{padding:12px!important}.menu-total-panel{padding:8px 10px}}
+
+
+/* Map rendering fix: clearer CARTO base tiles and fewer crowded country labels */
+#guess-map.leaflet-container{background:#dce7e9!important}
+#guess-map .leaflet-tile{filter:none!important;opacity:1!important}
+#guess-map .leaflet-tile-pane{z-index:200!important}
+#guess-map .leaflet-overlay-pane{z-index:400!important}
+#guess-map .leaflet-marker-pane{z-index:600!important}
+.country-name-tag{white-space:nowrap;pointer-events:auto}
+@media(max-width:520px){
+  .country-name-tag{font-size:9px!important;padding:2px 5px!important}
+}
+
+/* Geogussr Pro bundled background music controls */
+.menu-music-panel{
+  margin:8px 0 10px;padding:11px 12px;border:1px solid rgba(220,154,255,.32);
+  border-radius:14px;background:linear-gradient(145deg,rgba(103,46,124,.32),rgba(40,16,61,.82));
+  text-align:right;box-shadow:inset 0 1px rgba(255,255,255,.07)
+}
+.menu-music-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.menu-music-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.menu-music-copy b{font-size:11px;color:#fff}
+.menu-music-copy small{font-size:8px;color:#d9bce3;white-space:normal}
+.music-toggle-button{
+  flex:0 0 auto;min-width:76px;min-height:36px;padding:0 11px;border:1px solid rgba(255,176,224,.5);
+  border-radius:10px;background:linear-gradient(145deg,#b73de8,#ef4db1);color:#fff;font-size:10px;font-weight:900
+}
+.music-toggle-button[aria-pressed="true"]{background:linear-gradient(145deg,#7630a5,#a33191)}
+.music-track-row,.music-volume-row{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:9px;
+  color:#efd9ef;font-size:9px;font-weight:800
+}
+.music-track-row select{
+  flex:1;min-width:0;max-width:76%;min-height:34px;padding:5px 8px;border:1px solid rgba(224,171,255,.26);
+  border-radius:9px;background:#28133c;color:#fff;font-size:9px;direction:ltr;text-align:left
+}
+.music-volume-row input{width:64%;accent-color:#db4acc}
+.music-license-note{display:block;margin-top:8px;color:#bda0c8;font-size:7px;line-height:1.6}
+#background-music{display:none!important}

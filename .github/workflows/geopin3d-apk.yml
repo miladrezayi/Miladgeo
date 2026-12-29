@@ -50,6 +50,9 @@ jobs:
           node --check GeoPin3D/stages.js
           node --check GeoPin3D/countries.js
 
+      - name: Download Pixabay licensed background music
+        run: python3 GeoPin3D/scripts/download_music.py app/src/main/assets/music
+
       - name: Prepare standalone Android project and bundled engines
         shell: bash
         run: |
@@ -105,7 +108,7 @@ jobs:
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories { google(); mavenCentral() }
           }
-          rootProject.name = 'GeoPin3D'
+          rootProject.name = 'GeogussrPro'
           include ':app'
           GRADLE
 
@@ -131,8 +134,8 @@ jobs:
                   applicationId 'com.miladgeo.geopin3d'
                   minSdk 23
                   targetSdk 35
-                  versionCode 26
-                  versionName '2.4.0'
+                  versionCode 27
+                  versionName '2.5.0'
               }
 
               compileOptions {
@@ -157,7 +160,7 @@ jobs:
               <uses-permission android:name="android.permission.INTERNET" />
               <application
                   android:allowBackup="false"
-                  android:label="GeoPin 3D"
+                  android:label="Geogussr Pro"
                   android:icon="@drawable/ic_geopin"
                   android:theme="@android:style/Theme.Material.Light.NoActionBar"
                   android:hardwareAccelerated="true"
@@ -187,6 +190,7 @@ jobs:
           test -s app/src/main/assets/countries.js
           test -s app/src/main/assets/eagle-mascot.svg
           test -s app/src/main/assets/eagle-menu.webp
+          for f in 01-chill-out-music.mp3 02-awakening.mp3 03-piano-waves.mp3; do test -s "app/src/main/assets/music/$f"; done
           test -s app/src/main/assets/app-icon.svg
           test -s app/src/main/res/drawable-nodpi/ic_geopin.jpg
           grep -q 'startGame()' app/src/main/assets/app.js
@@ -209,7 +213,7 @@ jobs:
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: GeoPin3D-Android-APK
+          name: GeogussrPro-Android-APK
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

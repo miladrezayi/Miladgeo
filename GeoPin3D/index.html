@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#190d25">
-  <meta name="description" content="GeoPin 3D؛ بازی کشف مکان‌های جهان با نمای سه‌بعدی و امتیازدهی بر اساس فاصله جغرافیایی.">
-  <title>GeoPin 3D | حدس بزن کجاست؟</title>
+  <meta name="description" content="Geogussr Pro؛ بازی حدس مکان‌های جهان با نمای خیابانی، نقشه و امتیازدهی.">
+  <meta name="application-name" content="Geogussr Pro">
+  <title>Geogussr Pro | حدس بزن کجاست؟</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -15,7 +16,7 @@
 <body>
   <div class="app-shell">
     <header class="topbar" hidden aria-hidden="true">
-      <a class="brand" href="#game" aria-label="GeoPin 3D">
+      <a class="brand" href="#game" aria-label="Geogussr Pro">
         <span class="brand-mark"><span></span><i></i></span>
         <span><b>GeoPin <em>3D</em></b><small>حدس بزن کجاست؟</small></span>
       </a>
@@ -132,7 +133,7 @@
   </div>
   <div id="stage-overview-overlay" class="stage-overview-overlay is-hidden">
     <section class="stage-overview-dialog" role="dialog" aria-modal="true" aria-labelledby="stage-overview-title">
-      <header class="stage-overview-header"><div><span class="section-kicker">GEO PIN 3D</span><h2 id="stage-overview-title">نمای کلی مراحل</h2><p>۲۰۰ مرحله · هر صفحه ۳۰ مرحله</p></div><button id="stage-overview-close" class="overview-close" type="button" aria-label="بستن">×</button></header>
+      <header class="stage-overview-header"><div><span class="section-kicker">GEOGUSSR PRO</span><h2 id="stage-overview-title">نمای کلی مراحل</h2><p>۲۰۰ مرحله · هر صفحه ۳۰ مرحله</p></div><button id="stage-overview-close" class="overview-close" type="button" aria-label="بستن">×</button></header>
       <div class="stage-legend"><span>★★★ سه ستاره</span><span>★★☆ دو ستاره</span><span>★☆☆ یک ستاره</span><span>🔒 قفل</span></div>
       <div id="stage-grid" class="stage-grid" aria-live="polite"></div>
       <div class="stage-swipe-hint">برای تغییر صفحه، به چپ یا راست بکشید</div>
@@ -145,15 +146,15 @@
     <button id="exit-button" class="bottom-action-btn exit-action" type="button" aria-label="خروج از بازی">خروج</button>
   </nav>
 
-    <footer class="app-footer"><span>GeoPin 3D</span><span>بازی مستقل جغرافیایی</span><span>نیازمند اینترنت · بدون ثبت‌نام و کلید API</span></footer>
+    <footer class="app-footer"><span>Geogussr Pro</span><span>بازی مستقل جغرافیایی</span><span>نیازمند اینترنت · بدون ثبت‌نام و کلید API</span></footer>
   </div>
 
   <div id="game-menu-overlay" class="game-menu-overlay is-hidden">
     <section class="game-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="game-menu-title">
-      <img class="menu-eagle" src="eagle-menu.webp" alt="عقاب کارتونی راهنمای GeoPin 3D">
+      <img class="menu-eagle" src="eagle-menu.webp" alt="عقاب کارتونی راهنمای Geogussr Pro">
       <header class="game-menu-header">
         <div class="game-menu-heading">
-          <span class="section-kicker">GEOPIN 3D</span>
+          <span class="section-kicker">GEOGUSSR PRO</span>
           <h2 id="game-menu-title">منوی بازی</h2>
         </div>
         <button id="menu-close" class="menu-close-button" type="button" aria-label="بستن منو" title="بستن">×</button>
@@ -169,6 +170,28 @@
           <span>بازیکن ۱: <b id="menu-player-one-score">۰</b></span>
           <span>بازیکن ۲: <b id="menu-player-two-score">۰</b></span>
         </div>
+      </section>
+      <section class="menu-music-panel" aria-label="موسیقی پس‌زمینه بازی">
+        <div class="menu-music-header">
+          <div class="menu-music-copy">
+            <b>موسیقی پس‌زمینه</b>
+            <small id="music-status" aria-live="polite">در حال آماده‌سازی موسیقی…</small>
+          </div>
+          <button id="music-toggle" class="music-toggle-button" type="button" aria-pressed="false">▶ پخش</button>
+        </div>
+        <label class="music-track-row" for="music-track-select">
+          <span>انتخاب آهنگ</span>
+          <select id="music-track-select">
+            <option value="0">Chill Out Music · JuliusH</option>
+            <option value="1">Awakening · JuliusH</option>
+            <option value="2">Piano Waves · JuliusH</option>
+          </select>
+        </label>
+        <label class="music-volume-row" for="music-volume">
+          <span>صدای موسیقی</span>
+          <input id="music-volume" type="range" min="0" max="100" step="1" value="22">
+        </label>
+        <small class="music-license-note">سه قطعه آرام از Pixabay · برای پخش آفلاین داخل برنامه</small>
       </section>
       <button id="menu-resume" class="primary-button menu-dialog-button" type="button"><span>ادامه بازی</span><b>▶</b></button>
       <button id="menu-two-player" class="secondary-button menu-dialog-button two-player-menu-button" type="button">فعال‌کردن بازی دونفره</button>
@@ -204,6 +227,7 @@
     </section>
   </div>
 
+  <audio id="background-music" preload="auto" playsinline></audio>
   <script src="leaflet/leaflet.js"></script>
   <script src="geo-core.js"></script>
   <script src="stages.js"></script>

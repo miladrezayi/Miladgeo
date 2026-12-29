@@ -31,6 +31,31 @@
     white: 'سفید براق'
   });
   const STREET_VIEW_MODE_STORAGE = 'geopin3d.streetViewMode';
+  const MUSIC_PREF_STORAGE = 'geogussrpro.music.v1';
+  const MUSIC_TRACKS = Object.freeze([
+    {
+      title: 'Chill Out Music',
+      artist: 'JuliusH',
+      src: 'music/01-chill-out-music.mp3',
+      page: 'https://pixabay.com/music/beats-chill-out-music-3943/'
+    },
+    {
+      title: 'Awakening',
+      artist: 'JuliusH',
+      src: 'music/02-awakening.mp3',
+      page: 'https://pixabay.com/music/ambient-awakening-chill-out-music-1295/'
+    },
+    {
+      title: 'Piano Waves',
+      artist: 'JuliusH',
+      src: 'music/03-piano-waves.mp3',
+      page: 'https://pixabay.com/music/ambient-piano-waves-ambient-piano-chill-out-music-3552/'
+    }
+  ]);
+  let musicTrackIndex = 0;
+  let musicEnabled = true;
+  let musicVolume = 0.22;
+  let musicInitialized = false;
 
   let map = null;
   let standardMapLayer = null;
@@ -59,6 +84,132 @@
 
   const fa = value => Number(value || 0).toLocaleString('fa-IR');
   const currentStage = () => stages[currentStageIndex];
+
+  function persistMusicPreferences() {
+    try {
+      localStorage.setItem(MUSIC_PREF_STORAGE, JSON.stringify({
+        trackIndex: musicTrackIndex,
+        enabled: musicEnabled,
+        volume: musicVolume
+      }));
+    } catch (_) {}
+  }
+
+  function renderMusicControls() {
+    const audio = $('background-music');
+    const toggle = $('music-toggle');
+    const status = $('music-status');
+    const picker = $('music-track-select');
+    const volume = $('music-volume');
+    const isPlaying = !!audio && !audio.paused && !audio.ended;
+
+    if (toggle) {
+      toggle.textContent = isPlaying ? 'Ⅱ توقف' : '▶ پخش';
+      toggle.setAttribute('aria-pressed', String(isPlaying));
+    }
+    if (picker) picker.value = String(musicTrackIndex);
+    if (volume) volume.value = String(Math.round(musicVolume * 100));
+    if (status) {
+      const track = MUSIC_TRACKS[musicTrackIndex];
+      status.textContent = isPlaying
+        ? 'در حال پخش: ' + track.title
+        : (musicEnabled ? 'برای شروع، دکمه پخش را لمس کن.' : 'موسیقی خاموش است.');
+    }
+  }
+
+  async function playBackgroundMusic() {
+    const audio = $('background-music');
+    if (!audio) return;
+    const track = MUSIC_TRACKS[musicTrackIndex];
+    if (audio.dataset.trackIndex !== String(musicTrackIndex)) {
+      audio.pause();
+      audio.src = track.src;
+      audio.dataset.trackIndex = String(musicTrackIndex);
+      audio.load();
+    }
+    audio.volume = musicVolume;
+    try {
+      await audio.play();
+      musicEnabled = true;
+      persistMusicPreferences();
+      renderMusicControls();
+    } catch (error) {
+      musicEnabled = true;
+      renderMusicControls();
+      const status = $('music-status');
+      if (status) status.textContent = 'برای شروع موسیقی، دکمه پخش را یک‌بار لمس کن.';
+    }
+  }
+
+  function initBackgroundMusic() {
+    if (musicInitialized) return;
+    musicInitialized = true;
+    const audio = $('background-music');
+    const toggle = $('music-toggle');
+    const picker = $('music-track-select');
+    const volume = $('music-volume');
+    if (!audio || !toggle || !picker || !volume) return;
+
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(MUSIC_PREF_STORAGE) || 'null'); } catch (_) {}
+    if (saved && Number.isInteger(saved.trackIndex) && saved.trackIndex >= 0 && saved.trackIndex < MUSIC_TRACKS.length) {
+      musicTrackIndex = saved.trackIndex;
+    }
+    musicEnabled = !saved || saved.enabled !== false;
+    if (saved && Number.isFinite(saved.volume)) {
+      musicVolume = Math.max(0, Math.min(1, saved.volume));
+    }
+
+    audio.preload = 'auto';
+    audio.loop = false;
+    audio.volume = musicVolume;
+    audio.src = MUSIC_TRACKS[musicTrackIndex].src;
+    audio.dataset.trackIndex = String(musicTrackIndex);
+
+    toggle.addEventListener('click', () => {
+      if (!audio.paused && !audio.ended) {
+        audio.pause();
+        musicEnabled = false;
+        persistMusicPreferences();
+        renderMusicControls();
+      } else {
+        musicEnabled = true;
+        playBackgroundMusic();
+      }
+    });
+    picker.addEventListener('change', () => {
+      const index = Number(picker.value);
+      if (!Number.isInteger(index) || index < 0 || index >= MUSIC_TRACKS.length) return;
+      musicTrackIndex = index;
+      musicEnabled = true;
+      persistMusicPreferences();
+      playBackgroundMusic();
+    });
+    volume.addEventListener('input', () => {
+      musicVolume = Math.max(0, Math.min(1, Number(volume.value) / 100));
+      audio.volume = musicVolume;
+      persistMusicPreferences();
+    });
+    audio.addEventListener('play', renderMusicControls);
+    audio.addEventListener('pause', renderMusicControls);
+    audio.addEventListener('error', () => {
+      const status = $('music-status');
+      if (status) status.textContent = 'فایل موسیقی بارگذاری نشد؛ اتصال را بررسی کن.';
+      renderMusicControls();
+    });
+    audio.addEventListener('ended', () => {
+      musicTrackIndex = (musicTrackIndex + 1) % MUSIC_TRACKS.length;
+      persistMusicPreferences();
+      if (musicEnabled) playBackgroundMusic();
+      else renderMusicControls();
+    });
+
+    renderMusicControls();
+    if (musicEnabled) {
+      // Android WebView is configured to allow background HTML media playback.
+      window.setTimeout(() => playBackgroundMusic(), 350);
+    }
+  }
 
   function setStatus(message, type = '') {
     const el = $('game-status');
@@ -178,10 +329,12 @@
     $('map-open').setAttribute('aria-expanded', 'true');
     window.setTimeout(() => {
       if (map) {
-        map.invalidateSize({ animate: false });
+        map.invalidateSize({ animate: false, pan: false });
+        const visibleLayer = activeMapLayer === 'satellite' ? satelliteMapLayer : standardMapLayer;
+        if (visibleLayer && typeof visibleLayer.redraw === 'function') visibleLayer.redraw();
         renderCountryLabels();
       }
-    }, 90);
+    }, 180);
   }
 
   function closeGuessMap() {
@@ -202,6 +355,12 @@
     if (map.hasLayer(oldLayer)) map.removeLayer(oldLayer);
     newLayer.addTo(map);
     activeMapLayer = selected;
+    window.setTimeout(() => {
+      if (map) {
+        map.invalidateSize({ animate: false, pan: false });
+        if (typeof newLayer.redraw === 'function') newLayer.redraw();
+      }
+    }, 60);
     $('map-layer-standard').setAttribute('aria-pressed', String(selected === 'standard'));
     $('map-layer-satellite').setAttribute('aria-pressed', String(selected === 'satellite'));
     renderCountryLabels();
@@ -273,21 +432,36 @@
     if (!map || !countryLabelLayer || !countries.length) return;
     countryLabelLayer.clearLayers();
     const zoom = map.getZoom();
+
+    // At global zoom, keep the map clean and readable. Native map tiles already
+    // contain country outlines; names appear as the player zooms closer.
+    if (zoom < 3) return;
+
     const bounds = map.getBounds();
     const size = map.getSize();
-    const cellWidth = zoom < 3 ? 48 : zoom < 5 ? 58 : 64;
-    const cellHeight = zoom < 3 ? 25 : 29;
+    const cellWidth = zoom < 4 ? 88 : zoom < 5.5 ? 70 : 58;
+    const cellHeight = zoom < 4 ? 44 : zoom < 5.5 ? 36 : 30;
     const occupied = new Set();
-    const maxLabels = zoom < 3 ? 72 : zoom < 4.5 ? 105 : 150;
+    const maxLabels = zoom < 4 ? 24 : zoom < 5.5 ? 65 : 130;
     let shown = 0;
     for (const country of countries) {
       const point = L.latLng(country.lat, country.lng);
       if (!bounds.contains(point)) continue;
       const pixel = map.latLngToContainerPoint(point);
       if (pixel.x < -30 || pixel.y < -20 || pixel.x > size.x + 30 || pixel.y > size.y + 20) continue;
-      const cell = Math.floor(pixel.x / cellWidth) + ':' + Math.floor(pixel.y / cellHeight);
-      if (occupied.has(cell)) continue;
-      occupied.add(cell);
+      const cellX = Math.floor(pixel.x / cellWidth);
+      const cellY = Math.floor(pixel.y / cellHeight);
+      let crowded = false;
+      for (let dx = -1; dx <= 1 && !crowded; dx++) {
+        for (let dy = -1; dy <= 1; dy++) {
+          if (occupied.has((cellX + dx) + ':' + (cellY + dy))) {
+            crowded = true;
+            break;
+          }
+        }
+      }
+      if (crowded) continue;
+      occupied.add(cellX + ':' + cellY);
       const isSelected = country.code === selectedCountryCode;
       const html = '<span class="country-name-tag' + (isSelected ? ' is-selected' : '') + '">' + escapeHtml(countryName(country)) + '</span>';
       const marker = L.marker(point, {
@@ -303,7 +477,6 @@
       if (shown >= maxLabels) break;
     }
   }
-
   function setGuessFromLatLng(latlng) {
     if (!map || !latlng || stageAnswered) return;
     const guess = { lat: Number(latlng.lat), lng: Number(latlng.lng) };
@@ -386,32 +559,59 @@
       worldCopyJump: true,
       minZoom: 2,
       maxZoom: 19,
-      zoomSnap: 0.5
+      zoomSnap: 0.5,
+      preferCanvas: true
     }).setView([20, 0], 2);
 
-    standardMapLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      subdomains: 'abc',
-      attribution: '&copy; OpenStreetMap contributors',
-      crossOrigin: true,
-      keepBuffer: 2
-    }).addTo(map);
+    // CARTO Voyager is the primary road map. Its tile endpoint is reachable
+    // without an API key; Esri World Street Map is a fallback if tiles fail.
+    const cartoStreetLayer = L.tileLayer(
+      'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+      {
+        maxZoom: 20,
+        subdomains: 'abcd',
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        keepBuffer: 3,
+        updateWhenIdle: true
+      }
+    );
+    const esriStreetFallback = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      {
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri',
+        keepBuffer: 3,
+        updateWhenIdle: true
+      }
+    );
+    standardMapLayer = cartoStreetLayer;
+    let cartoTileErrors = 0;
+    let fallbackActivated = false;
+    cartoStreetLayer.on('tileerror', () => {
+      cartoTileErrors += 1;
+      if (cartoTileErrors < 5 || fallbackActivated || !map.hasLayer(cartoStreetLayer)) return;
+      fallbackActivated = true;
+      esriStreetFallback.addTo(map);
+      map.removeLayer(cartoStreetLayer);
+      standardMapLayer = esriStreetFallback;
+      setStatus('نقشه اصلی پاسخ نداد؛ نقشه خیابانی جایگزین فعال شد.', 'warning');
+    });
+    cartoStreetLayer.addTo(map);
+
     satelliteMapLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 21,
       attribution: 'Imagery &copy; Esri, Vantor, Earthstar Geographics, and the GIS User Community',
-      crossOrigin: true,
-      keepBuffer: 2
+      keepBuffer: 3,
+      updateWhenIdle: true
     });
     activeMapLayer = 'standard';
 
     countryLabelLayer = L.layerGroup().addTo(map);
     map.on('moveend zoomend resize', renderCountryLabels);
     map.whenReady(renderCountryLabels);
-
     map.on('click', event => setGuessFromLatLng(event && event.latlng));
     return map;
   }
-
   async function initialize3D() {
     if (!window.Cesium) throw new Error('موتور سه‌بعدی بارگذاری نشد؛ اینترنت را بررسی کن.');
     if (viewer) return viewer;
@@ -1160,6 +1360,7 @@
     let savedTheme = 'original';
     try { savedTheme = localStorage.getItem(GAME_THEME_STORAGE) || 'original'; } catch (_) {}
     applyGameTheme(savedTheme);
+    initBackgroundMusic();
     updateTwoPlayerControls();
     $('confirm-guess').addEventListener('click', openResult);
     $('next-stage').addEventListener('click', nextStage);

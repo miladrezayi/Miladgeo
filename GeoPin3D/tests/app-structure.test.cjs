@@ -283,7 +283,9 @@ test('the compass displays each stage initial panorama heading', () => {
 test('guess map has a labeled road map by default and a satellite alternative', () => {
   assert.ok(html.includes('id="map-layer-standard"'));
   assert.ok(html.includes('id="map-layer-satellite"'));
-  assert.ok(app.includes('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'));
+  assert.ok(app.includes('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'));
+  assert.ok(app.includes('World_Street_Map/MapServer/tile'));
+  assert.ok(app.includes('if (zoom < 3) return;'));
   assert.ok(app.includes('function setMapLayer(mode)'));
   assert.ok(app.includes('Imagery &copy; Esri, Vantor'));
 });
@@ -330,4 +332,39 @@ test('timeout overlay advances to the next round without awarding a no-guess sco
   assert.ok(app.includes("$('timeout-next').addEventListener('click'"));
   assert.ok(app.includes("if (!twoPlayerMode && selectedGuess)"));
   assert.ok(css.includes('.timeout-overlay.is-hidden'));
+});
+
+
+test('map uses a visible CARTO road layer with a fallback and compact global labels', () => {
+  assert.ok(app.includes('basemaps.cartocdn.com/rastertiles/voyager'));
+  assert.ok(app.includes('World_Street_Map/MapServer/tile'));
+  assert.ok(app.includes('cartoTileErrors < 5'));
+  assert.ok(app.includes('if (zoom < 3) return;'));
+  assert.ok(app.includes('visibleLayer.redraw()'));
+});
+
+test('three Pixabay background tracks are bundled, selectable and playable from the menu', () => {
+  for (const id of ['background-music','music-toggle','music-track-select','music-volume','music-status']) {
+    assert.ok(html.includes('id="' + id + '"'), 'missing music control ' + id);
+  }
+  assert.ok(app.includes('const MUSIC_TRACKS'));
+  assert.ok(app.includes('01-chill-out-music.mp3'));
+  assert.ok(app.includes('02-awakening.mp3'));
+  assert.ok(app.includes('03-piano-waves.mp3'));
+  assert.ok(app.includes('function initBackgroundMusic()'));
+  assert.ok(app.includes('audio.play()'));
+  assert.ok(app.includes("audio.addEventListener('ended'"));
+  assert.ok(wf.includes('Download Pixabay licensed background music'));
+  assert.ok(wf.includes('music/01-chill-out-music.mp3'));
+});
+
+test('Android WebView permits the requested background audio playback', () => {
+  assert.ok(native.includes('settings.setMediaPlaybackRequiresUserGesture(false)'));
+});
+
+test('the game branding is Geogussr Pro in the page and Android launcher', () => {
+  assert.ok(html.includes('<title>Geogussr Pro'));
+  assert.ok(html.includes('Geogussr Pro'));
+  assert.ok(wf.includes('android:label="Geogussr Pro"'));
+  assert.ok(wf.includes("rootProject.name = 'GeogussrPro'"));
 });
