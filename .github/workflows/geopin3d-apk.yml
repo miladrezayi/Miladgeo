@@ -1,4 +1,4 @@
-name: Build GeoPin 3D Android APK (No API Key)
+name: Build GeoPin 3D Android APK (Satellite Map)
 
 on:
   push:
@@ -48,6 +48,7 @@ jobs:
           node --check GeoPin3D/app.js
           node --check GeoPin3D/geo-core.js
           node --check GeoPin3D/stages.js
+          node --check GeoPin3D/countries.js
 
       - name: Prepare standalone Android project and bundled engines
         shell: bash
@@ -63,6 +64,7 @@ jobs:
           cp GeoPin3D/app.js app/src/main/assets/app.js
           cp GeoPin3D/geo-core.js app/src/main/assets/geo-core.js
           cp GeoPin3D/stages.js app/src/main/assets/stages.js
+          cp GeoPin3D/countries.js app/src/main/assets/countries.js
           cp GeoPin3D/android/MainActivity.java app/src/main/java/com/miladgeo/geopin3d/MainActivity.java
 
           # Re:Earth Buildings uses the current 3D Tiles 1.1 + glTF extension set.
@@ -175,6 +177,7 @@ jobs:
           test -s app/src/main/assets/cesium/Widgets/widgets.css
           test -s app/src/main/assets/leaflet/leaflet.js
           test -s app/src/main/assets/leaflet/leaflet.css
+          test -s app/src/main/assets/countries.js
           grep -q 'startGame()' app/src/main/assets/app.js
           ! grep -Eq 'api-key-input|connect-button|AIza[0-9A-Za-z_-]{20,}' app/src/main/assets/index.html app/src/main/assets/app.js
           grep -q 'appassets.androidplatform.net/assets/index.html' app/src/main/java/com/miladgeo/geopin3d/MainActivity.java
