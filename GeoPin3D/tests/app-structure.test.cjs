@@ -109,4 +109,5 @@ test('compact single-screen layout has map confirmation and glass score modal', 
   assert.match(css, /backdrop-filter:blur\(12px\)/);
   assert.match(css, /#ff5aa8/);
   assert.match(css, /#c13cff/);
+  assert.match(css, /#game\{flex:1;min-height:0;overflow:hidden\}/);
 });
