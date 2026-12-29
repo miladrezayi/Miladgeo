@@ -1,65 +1,64 @@
-# GeoPin 3D — Design
+# GeoPin 3D — Design (No-key Android release)
 
 ## Intent
 
-Build a standalone, mobile-first online geography game inside the MiladGeo repository. Each stage presents a live Google Photorealistic 3D Tiles view of a mystery landmark/area. The player places a guess on a Google satellite map. After submission, the game reveals the true point, straight-line geodesic distance, answer city/country, and a distance-based score.
+Build a standalone, mobile-first geography game inside the MiladGeo repository. The Android app opens directly into stage 1: no login, registration, API-key entry, or setup screen. The player studies an open-data 3D city scene, places a guess on a world map, and receives a distance-based score.
+
+## Product decision
+
+The originally requested Google Photorealistic 3D Tiles cannot be used without a Google Maps Platform API key and billing-enabled project. It is also not permitted to bulk-download Google tiles and bundle them in an APK. To meet the user's explicit no-key/no-sign-up requirement, this release uses open-data 3D buildings and terrain instead.
+
+The replacement is not photorealistic Google Earth imagery: it shows 3D building geometry from Re:Earth Buildings (OSM/Overture-derived), Re:Earth Terrain, and an OpenStreetMap basemap. Small visual clues such as car models, license plates, and flags are not reliably available. This limitation is explicitly disclosed in the app's README and UI credits.
 
 ## Goals
 
-- Keep the game isolated from the existing MiladGeo HTML application and its 20 main menus.
-- Use live Google 3D tiles rather than downloading and bundling Google imagery.
-- Provide a clear sequential 10-stage first release.
-- Make map selection, distance calculation, scoring, answer reveal, stage progression, and local record persistence work as one coherent flow.
-- Ensure no Google API key is committed to the public repository.
-
-## Non-goals for this release
-
-- Google Street View / street-level imagery, camera-car navigation, or guaranteed visibility of small flags/license plates.
-- User accounts, multiplayer, public leaderboards, cloud save, anti-cheat, ads, and offline use.
-- Automated scene interpretation, computer vision, geodata extraction, or storage/redistribution of Google tile imagery.
-- Integrating the game into the MiladGeo main menu before the standalone version is reviewed.
+- Keep the game isolated from the existing MiladGeo Android app and its menus.
+- Launch straight into stage 1; no registration, login, API key, or user configuration.
+- Bundle CesiumJS and Leaflet libraries inside the APK so the rendering engines are not fetched at runtime.
+- Stream open 3D buildings and terrain on demand, without API keys.
+- Provide a sequential 10-stage first release.
+- Compute great-circle distance and stage score accurately.
+- Preserve visible source attribution and avoid bulk tile download or redistributing map tiles.
 
 ## User experience
 
-1. The user supplies a restricted Google Maps API key in the app settings.
-2. The app loads one CesiumJS viewer with Google Photorealistic 3D Tiles and one Google Maps satellite map.
-3. The current stage camera flies to a curated target coordinate, while the answer remains hidden in the interface.
-4. The user clicks/taps the map to place or move a guess marker.
-5. Submit computes Haversine great-circle distance and a score; the app then reveals the true point, geodesic line, city, country, and distance.
-6. The user moves to the next stage. After ten stages, a final total is shown.
+1. App launches directly into the first stage.
+2. CesiumJS shows a 3D globe/map with Re:Earth terrain and 3D building tiles when the service is available.
+3. Leaflet shows an OpenStreetMap world map; tapping selects the guess marker.
+4. Submit computes Haversine distance and score.
+5. The app reveals the actual point, great-circle connection, distance, country and city.
+6. The user advances through ten stages; a final score is shown.
+7. Best total run score is stored locally on the device.
 
 ## Scoring
 
-`score = round(5000 * exp(-distanceKm / 2000))`, clamped to `[0, 5000]`.
+`score = round(5000 * exp(-distanceKm / 2000))`
 
-Distance uses a mean Earth radius of `6371.0088 km`. The score is 5,000 at zero distance and decreases monotonically as distance grows. The scoring function and coordinate validation live in the pure `geo-core.js` module.
-
-## Approaches considered
-
-1. **Pre-rendered or cached Google Earth screenshots** — rejected. It does not provide the requested interactive/live 3D view and risks violating Google Maps Platform restrictions on prefetching, storing, or redistributing map content.
-2. **Street View-based GeoGuessr clone** — rejected for the first release. The requested experience is specifically Google Earth 3D aerial/oblique imagery; Street View is a different visual mode and does not satisfy that requirement.
-3. **Live Photorealistic 3D Tiles in CesiumJS + Google Maps satellite guessing map** — selected. It satisfies the requested 3D view and map-pin workflow while keeping only our curated stage coordinates and scoring logic in the app.
+Distance uses a mean Earth radius of `6371.0088 km`. The score is clamped to [0, 5000], is 5,000 at zero distance, and decreases monotonically as distance grows.
 
 ## Architecture
 
-- Static HTML/CSS/vanilla JavaScript, isolated in `GeoPin3D/`.
-- CesiumJS renders Google Photorealistic 3D Tiles via `https://tile.googleapis.com/v1/3dtiles/root.json`.
-- Google Maps JavaScript API renders the satellite guess map.
-- `geo-core.js` provides tested pure functions: Haversine distance, exponential score, and Persian distance formatting.
-- `stages.js` holds ten initial curated city/landmark coordinates and camera settings.
-- `app.js` owns API loading, viewer/map lifecycle, guessing state, answer reveal, local score storage, and progression.
-- A restricted client-side API key is entered by the user and saved in that browser's localStorage. A browser API key is observable in network traffic; it must be restricted by HTTP referrer and API allowlist.
+- Static Persian RTL HTML/CSS/vanilla JavaScript app in `GeoPin3D/`.
+- CesiumJS 1.105 and Leaflet 1.9.4 are bundled into the APK at build time.
+- Android WebView loads app assets through AndroidX WebViewAssetLoader at a secure appassets HTTPS origin.
+- Re:Earth Buildings: `https://buildings.reearth.land/tileset.json`.
+- Re:Earth Terrain: `https://terrain.reearth.land/cesium-mesh/ellipsoid`.
+- OSM raster map tiles: `https://tile.openstreetmap.org/{z}/{x}/{y}.png`, requested on demand with visible attribution.
+- `geo-core.js` provides Haversine distance, exponential score, and Persian distance formatting.
+- `stages.js` holds ten curated city/landmark coordinates and camera settings.
+- `app.js` owns Cesium/Leaflet lifecycle, guessing state, answer reveal, progression, and local records.
+- Android app ID: `com.miladgeo.geopin3d`.
 
 ## Constraints and risks
 
-- Google Cloud billing and both Maps JavaScript API and Map Tiles API must be enabled.
-- Google attribution/credits must remain visible; Cesium's on-screen credit UI is enabled.
-- Do not bulk download, prefetch, cache, analyze, extract, or redistribute tile content. This MVP only visualizes the live tiles.
-- Actual 3D coverage and scene quality at each curated coordinate must be checked using the final Google Cloud project/key. Tile coverage is not guaranteed uniformly worldwide.
-- The 3D imagery is aerial/oblique; small street-level clues are not guaranteed.
-- Stage target coordinates ship in client JavaScript. This is acceptable only for a single-player prototype; a competitive version must validate stages and scores server-side.
-- Google API request costs depend on current SKU rates and usage. Reuse one viewer/tileset session; monitor Google Cloud quotas and budgets.
+- The game requires internet access for open 3D building/terrain and map data. It does not work as a fully offline world map.
+- Re:Earth community endpoints are no-key but may be best-effort and do not provide an SLA. Runtime fallbacks keep the base globe/map usable if 3D buildings are unavailable.
+- OpenStreetMap's public tile server must be used interactively only; do not bulk-download, prefetch, create offline tile archives, or suppress attribution.
+- Re:Earth Buildings is geometry from OSM/Overture, not textured aerial photography. The UI does not claim it is Google Earth.
+- Stage coordinates remain in client JavaScript. This is a single-player prototype, not an anti-cheat multiplayer service.
+- No account, API credential, or network user identity is required. The best score is stored in localStorage.
+- Google Maps/Google Earth tiles are not included or downloaded.
 
-## Naming
+## Name
 
-Product name: **GeoPin 3D**. Persian tagline: **حدس بزن کجاست؟**. The name emphasizes the distinctive map-pin mechanic and avoids using the more generic GeoTest name alone.
+Product name: **GeoPin 3D**. Persian tagline: **حدس بزن کجاست؟**
