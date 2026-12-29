@@ -33,7 +33,19 @@ test('the game starts automatically when the page is ready', () => {
 test('no-key 3D and map data providers are configured', () => {
   assert.ok(app.includes('https://buildings.reearth.land/tileset.json'));
   assert.ok(app.includes('https://terrain.reearth.land/cesium-mesh/ellipsoid'));
-  assert.ok(app.includes('https://tile.openstreetmap.org/{z}/{x}/{y}.png'));
+  assert.ok(app.includes('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'));
   assert.ok(!app.includes('googleapis.com'));
   assert.ok(!app.includes('tile.googleapis.com'));
+});
+
+test('country names are available on the guess map and can focus the map', () => {
+  assert.ok(html.includes('id="country-picker"'));
+  assert.ok(html.includes('src="countries.js"'));
+  assert.ok(app.includes('renderCountryLabels'));
+  assert.ok(app.includes('focusCountry'));
+});
+
+test('a missing 3D buildings service does not leave the scene hidden behind an error overlay', () => {
+  assert.ok(app.includes('hideSceneMessage();'));
+  assert.ok(app.includes('images are still active') || app.includes('تصاویر ماهواره‌ای همچنان فعال‌اند'));
 });
