@@ -30,7 +30,7 @@ test('every stage has answer metadata and valid WGS84 target coordinates', () =>
 });
 
 test('stage list is deterministic and progress uses a clean versioned key', () => {
-  assert.match(app, /geopin3d\.progress\.v4/);
+  assert.match(app, /geopin3d\.progress\.v5/);
   assert.doesNotMatch(app, /shuffleStages|stageOrder/);
   assert.match(app, /beginStage\(saved\.stageIndex\)/);
   assert.match(app, /beginStage\(0\)/);
