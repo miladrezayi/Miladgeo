@@ -467,7 +467,7 @@ body{height:100dvh;min-height:0;overflow:hidden}
 .overview-close{width:36px;height:36px;border:1px solid rgba(255,255,255,.25);border-radius:50%;background:rgba(255,255,255,.08);color:#fff;font-size:25px}
 .stage-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:7px 0 10px;color:#f9d7e9;font-size:9px}
 .stage-legend span{padding:4px 6px;border-radius:9px;background:rgba(255,255,255,.07)}
-.stage-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:6px;flex:1;min-height:0}
+.stage-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));gap:6px;width:100%;height:min(58vh,540px);flex:0 0 auto;min-height:0}
 .stage-tile{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 2px;border:1px solid rgba(255,143,207,.32);border-radius:10px;background:linear-gradient(145deg,rgba(167,55,193,.36),rgba(77,26,94,.72));color:#fff}
 .stage-tile strong{font-size:15px}
 .stage-tile-stars{font-size:10px;letter-spacing:-1px;color:#ffd76a;white-space:nowrap}
