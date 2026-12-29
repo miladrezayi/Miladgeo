@@ -293,3 +293,13 @@ test('result display keeps the guess map visible underneath the result overlay',
   assert.ok(app.includes('map.fitBounds(bounds.pad(0.2)'));
   assert.ok(css.includes('.map-overlay.is-hidden{display:none!important}'));
 });
+
+test('2.3.2 uses the native inset viewport without duplicate CSS safe-area gaps', () => {
+  const tunedLayout = css.slice(css.lastIndexOf('/* 2.3.2'));
+  assert.ok(tunedLayout.length > 0, 'missing 2.3.2 viewport tuning block');
+  assert.match(tunedLayout, /html,body\\{[^}]*height:100%/);
+  assert.match(tunedLayout, /\\.app-shell\\{[^}]*height:100%!important/);
+  assert.match(tunedLayout, /padding:6px 8px 4px!important/);
+  assert.match(tunedLayout, /\\.bottom-actions\\{[^}]*padding:6px 3px 6px!important/);
+  assert.doesNotMatch(tunedLayout, /safe-area-inset/);
+});

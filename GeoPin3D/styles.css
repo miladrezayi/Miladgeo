@@ -906,3 +906,22 @@ html[data-game-theme] .map-overlay .map-instruction{background:var(--panel)!impo
 
 /* The overlay's visibility class must win over its grid display rule. */
 .map-overlay.is-hidden{display:none!important}
+
+
+/* 2.3.2 — use the native inset viewport without applying safe-area twice */
+html,body{
+  width:100%!important;height:100%!important;min-height:0!important;
+  margin:0!important;overflow:hidden!important
+}
+body{height:100%!important;min-height:0!important}
+.app-shell{
+  height:100%!important;min-height:0!important;
+  padding:6px 8px 4px!important
+}
+.bottom-actions{
+  padding:6px 3px 6px!important;min-height:62px!important
+}
+/* The WebView is already inset natively, so overlays use its full usable viewport. */
+.map-overlay{padding:5px!important}
+.result-overlay{padding:18px 12px!important}
+.stage-overview-overlay{padding:14px 10px!important}
