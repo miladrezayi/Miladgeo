@@ -4,13 +4,11 @@
   const $ = id => document.getElementById(id);
   const Core = window.GeoPinCore;
   const stages = window.GEOPIN_STAGES || [];
-  const API_KEY_STORAGE = 'geopin3d.googleMapsApiKey';
-  const BEST_SCORE_STORAGE = 'geopin3d.bestSingleStageScore';
   const BEST_RUN_STORAGE = 'geopin3d.bestRunScore';
 
   let map = null;
   let viewer = null;
-  let tileset = null;
+  let buildings = null;
   let guessMarker = null;
   let answerMarker = null;
   let answerLine = null;
@@ -18,17 +16,15 @@
   let currentStageIndex = 0;
   let runScore = 0;
   let stageAnswered = false;
-  let mapScriptPromise = null;
-  let cesiumScriptPromise = null;
-  let loadedMapsApiKey = null;
+  let initializationStarted = false;
 
   const fa = value => Number(value || 0).toLocaleString('fa-IR');
   const currentStage = () => stages[currentStageIndex];
 
-  function setConnectionStatus(message, type = '') {
-    const el = $('connection-status');
+  function setStatus(message, type = '') {
+    const el = $('game-status');
     el.textContent = message;
-    el.className = `status-message ${type}`.trim();
+    el.className = `game-status ${type}`.trim();
   }
 
   function showSceneMessage(message, detail = '') {
@@ -41,127 +37,105 @@
     $('scene-loading').classList.add('is-hidden');
   }
 
-  function loadCesium() {
-    if (window.Cesium) return Promise.resolve(window.Cesium);
-    if (cesiumScriptPromise) return cesiumScriptPromise;
-    cesiumScriptPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://cesium.com/downloads/cesiumjs/releases/1.105/Build/Cesium/Cesium.js';
-      script.async = true;
-      script.onload = () => window.Cesium ? resolve(window.Cesium) : reject(new Error('کتابخانه Cesium بارگذاری نشد.'));
-      script.onerror = () => {
-        cesiumScriptPromise = null;
-        script.remove();
-        reject(new Error('اتصال به سرور Cesium برقرار نشد. اتصال اینترنت را بررسی کن.'));
-      };
-      document.head.appendChild(script);
-    });
-    return cesiumScriptPromise;
-  }
-
-  function loadGoogleMaps(apiKey) {
-    if (window.google && window.google.maps) {
-      if (loadedMapsApiKey && loadedMapsApiKey !== apiKey) return Promise.reject(new Error('کلید API عوض شده است؛ صفحه را تازه‌سازی کن تا نقشه با کلید جدید بارگذاری شود.'));
-      return Promise.resolve(window.google.maps);
-    }
-    if (mapScriptPromise) return mapScriptPromise;
-    mapScriptPromise = new Promise((resolve, reject) => {
-      window.__geoPinMapsReady = () => {
-        loadedMapsApiKey = apiKey;
-        resolve(window.google.maps);
-      };
-      window.gm_authFailure = () => {
-        setConnectionStatus('کلید Google Maps معتبر نیست یا محدودیت دسترسی آن درست تنظیم نشده است.', 'error');
-      };
-      const script = document.createElement('script');
-      script.async = true;
-      script.defer = true;
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=weekly&callback=__geoPinMapsReady`;
-      script.onerror = () => {
-        mapScriptPromise = null;
-        script.remove();
-        reject(new Error('بارگذاری Google Maps ناموفق بود؛ کلید API و اتصال اینترنت را بررسی کن.'));
-      };
-      document.head.appendChild(script);
-    });
-    return mapScriptPromise;
-  }
-
-  async function initializeMap(apiKey) {
-    await loadGoogleMaps(apiKey);
+  async function initializeMap() {
+    if (!window.L) throw new Error('کتابخانه نقشه بارگذاری نشد؛ اتصال اینترنت را بررسی کن.');
     if (map) return map;
-    map = new google.maps.Map($('guess-map'), {
-      center: { lat: 19, lng: 8 },
-      zoom: 2,
-      mapTypeId: 'satellite',
-      streetViewControl: false,
-      fullscreenControl: true,
-      mapTypeControl: true,
+    map = L.map('guess-map', {
       zoomControl: true,
-      clickableIcons: false,
-      gestureHandling: 'greedy',
-      keyboardShortcuts: true
-    });
-    map.addListener('click', event => {
-      if (stageAnswered || !event.latLng) return;
-      selectedGuess = { lat: event.latLng.lat(), lng: event.latLng.lng() };
+      attributionControl: true,
+      worldCopyJump: true,
+      minZoom: 2,
+      maxZoom: 19,
+      zoomSnap: 0.5
+    }).setView([20, 0], 2);
+
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+      crossOrigin: true
+    }).addTo(map);
+
+    map.on('click', event => {
+      if (stageAnswered || !event.latlng) return;
+      selectedGuess = { lat: event.latlng.lat, lng: event.latlng.lng };
       if (!guessMarker) {
-        guessMarker = new google.maps.Marker({
-          map,
-          title: 'حدس تو',
-          label: { text: 'حدس', color: '#07131f', fontWeight: '700' },
-          icon: { path: google.maps.SymbolPath.CIRCLE, scale: 9, fillColor: '#f5c36b', fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 2 }
-        });
+        guessMarker = L.circleMarker(event.latlng, {
+          radius: 8,
+          color: '#ffffff',
+          weight: 2,
+          fillColor: '#f5c36b',
+          fillOpacity: 1
+        }).addTo(map);
+      } else {
+        guessMarker.setLatLng(event.latlng);
       }
-      guessMarker.setPosition(selectedGuess);
       $('submit-guess').disabled = false;
-      $('map-instruction').textContent = `نقطه حدس انتخاب شد: ${selectedGuess.lat.toFixed(3)} ، ${selectedGuess.lng.toFixed(3)}`;
+      $('map-instruction').textContent = `حدس تو: ${selectedGuess.lat.toFixed(3)} ، ${selectedGuess.lng.toFixed(3)}`;
     });
     return map;
   }
 
-  async function initialize3D(apiKey) {
-    const Cesium = await loadCesium();
-    if (!viewer) {
-      viewer = new Cesium.Viewer('cesium-viewer', {
-        animation: false,
-        baseLayerPicker: false,
-        geocoder: false,
-        homeButton: false,
-        sceneModePicker: false,
-        navigationHelpButton: false,
-        fullscreenButton: false,
-        timeline: false,
-        infoBox: false,
-        selectionIndicator: false,
-        scene3DOnly: true,
-        imageryProvider: false,
-        terrainProvider: new Cesium.EllipsoidTerrainProvider(),
-        shouldAnimate: false
-      });
-      viewer.scene.globe.show = false;
-      viewer.scene.backgroundColor = Cesium.Color.fromCssColorString('#07131f');
-      viewer.scene.screenSpaceCameraController.enableCollisionDetection = false;
+  async function initialize3D() {
+    if (!window.Cesium) throw new Error('موتور سه‌بعدی بارگذاری نشد؛ اینترنت را بررسی کن.');
+    if (viewer) return viewer;
+    const Cesium = window.Cesium;
+
+    viewer = new Cesium.Viewer('cesium-viewer', {
+      animation: false,
+      baseLayerPicker: false,
+      geocoder: false,
+      homeButton: false,
+      sceneModePicker: false,
+      navigationHelpButton: false,
+      fullscreenButton: false,
+      timeline: false,
+      infoBox: false,
+      selectionIndicator: false,
+      scene3DOnly: true,
+      imageryProvider: new Cesium.UrlTemplateImageryProvider({
+        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        maximumLevel: 19,
+        credit: new Cesium.Credit('© OpenStreetMap contributors')
+      }),
+      terrainProvider: new Cesium.EllipsoidTerrainProvider(),
+      shouldAnimate: false
+    });
+
+    viewer.scene.globe.show = true;
+    viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#152c3b');
+    viewer.scene.screenSpaceCameraController.enableCollisionDetection = false;
+    viewer.scene.globe.depthTestAgainstTerrain = false;
+
+    try {
+      setStatus('در حال بارگذاری زمین سه‌بعدی…');
+      const terrain = await Cesium.CesiumTerrainProvider.fromUrl(
+        'https://terrain.reearth.land/cesium-mesh/ellipsoid',
+        { requestVertexNormals: true, requestWaterMask: true }
+      );
+      viewer.terrainProvider = terrain;
+    } catch (error) {
+      console.warn('GeoPin terrain fallback:', error);
+      setStatus('زمین سه‌بعدی در دسترس نیست؛ کره زمین همچنان قابل استفاده است.', 'warning');
     }
-    if (!tileset) {
-      showSceneMessage('در حال دریافت مدل سه‌بعدی گوگل…', 'در اولین اتصال، دریافت مدل ممکن است کمی طول بکشد.');
-      const url = `https://tile.googleapis.com/v1/3dtiles/root.json?key=${encodeURIComponent(apiKey)}`;
-      const pendingTileset = new Cesium.Cesium3DTileset({ url, showCreditsOnScreen: true });
-      tileset = viewer.scene.primitives.add(pendingTileset);
-      tileset.errorEvent.addEventListener(error => {
-        showSceneMessage('بارگذاری مدل سه‌بعدی انجام نشد.', 'فعال بودن Map Tiles API، Billing و محدودیت کلید API را بررسی کن.');
-        setConnectionStatus('نقشه دوبعدی متصل شد، اما سرویس مدل سه‌بعدی خطا داد.', 'error');
-        console.error('GeoPin 3D tileset error:', error);
+
+    try {
+      setStatus('در حال دریافت مدل ساختمان‌های سه‌بعدی جهان…');
+      const tiles = await Cesium.Cesium3DTileset.fromUrl('https://buildings.reearth.land/tileset.json', {
+        maximumScreenSpaceError: 12,
+        showCreditsOnScreen: true
       });
-      try {
-        await tileset.readyPromise;
-      } catch (error) {
-        viewer.scene.primitives.remove(pendingTileset);
-        tileset = null;
-        throw error;
-      }
+      viewer.scene.primitives.add(tiles);
+      buildings = tiles;
+      tiles.errorEvent.addEventListener(error => {
+        console.warn('GeoPin buildings tile error:', error);
+        setStatus('سرویس ساختمان‌های سه‌بعدی موقتاً پاسخ نداد؛ بعداً دوباره تلاش کن.', 'warning');
+      });
+    } catch (error) {
+      console.warn('GeoPin buildings fallback:', error);
+      showSceneMessage('مدل ساختمان‌ها فعلاً در دسترس نیست.', 'اتصال اینترنت را بررسی کن یا چند لحظه بعد دوباره تلاش کن.');
+      setStatus('کره و نقشه بارگذاری شدند، اما سرویس ساختمان‌های سه‌بعدی پاسخ نداد.', 'warning');
     }
-    hideSceneMessage();
+
     return viewer;
   }
 
@@ -171,20 +145,21 @@
     const Cesium = window.Cesium;
     const heading = Cesium.Math.toRadians(stage.heading || 0);
     const pitch = Cesium.Math.toRadians(stage.pitch || -48);
-    const targetSphere = new Cesium.BoundingSphere(
-      Cesium.Cartesian3.fromDegrees(stage.target.lng, stage.target.lat, 0),
-      90
-    );
-    viewer.camera.flyToBoundingSphere(targetSphere, {
-      offset: new Cesium.HeadingPitchRange(heading, pitch, stage.height || 2200),
-      duration: 1.4
+    viewer.camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(stage.target.lng, stage.target.lat, stage.height || 1800),
+      orientation: {
+        heading,
+        pitch,
+        roll: 0
+      },
+      duration: 1.6
     });
   }
 
   function clearMapOverlays() {
-    if (guessMarker) guessMarker.setMap(null);
-    if (answerMarker) answerMarker.setMap(null);
-    if (answerLine) answerLine.setMap(null);
+    if (map && guessMarker) map.removeLayer(guessMarker);
+    if (map && answerMarker) map.removeLayer(answerMarker);
+    if (map && answerLine) map.removeLayer(answerLine);
     guessMarker = null;
     answerMarker = null;
     answerLine = null;
@@ -203,13 +178,43 @@
     $('submit-guess').disabled = true;
     $('result-card').classList.add('is-hidden');
     $('finish-card').classList.add('is-hidden');
-    $('game-screen').classList.remove('is-hidden');
     $('map-instruction').textContent = 'روی نقشه لمس کن تا نشانگر حدست ثبت شود.';
     if (map) {
-      map.setCenter({ lat: 19, lng: 8 });
-      map.setZoom(2);
+      map.setView([20, 0], 2, { animate: false });
+      setTimeout(() => map.invalidateSize(), 80);
     }
     flyToCurrentStage();
+  }
+
+  function updateBestScore() {
+    $('best-score').textContent = fa(Number(localStorage.getItem(BEST_RUN_STORAGE) || 0));
+  }
+
+  function greatCirclePoints(from, to, segments = 48) {
+    const toRadians = degrees => degrees * Math.PI / 180;
+    const toDegrees = radians => radians * 180 / Math.PI;
+    const lat1 = toRadians(from.lat), lon1 = toRadians(from.lng);
+    const lat2 = toRadians(to.lat), lon2 = toRadians(to.lng);
+    const delta = Core.distanceKm(from, to) / Core.EARTH_MEAN_RADIUS_KM;
+    if (delta < 1e-10) return [[from.lat, from.lng], [to.lat, to.lng]];
+    const sinDelta = Math.sin(delta);
+    const points = [];
+    let previousLongitude = from.lng;
+    for (let index = 0; index <= segments; index++) {
+      const fraction = index / segments;
+      const a = Math.sin((1 - fraction) * delta) / sinDelta;
+      const b = Math.sin(fraction * delta) / sinDelta;
+      const x = a * Math.cos(lat1) * Math.cos(lon1) + b * Math.cos(lat2) * Math.cos(lon2);
+      const y = a * Math.cos(lat1) * Math.sin(lon1) + b * Math.cos(lat2) * Math.sin(lon2);
+      const z = a * Math.sin(lat1) + b * Math.sin(lat2);
+      const latitude = toDegrees(Math.atan2(z, Math.sqrt(x * x + y * y)));
+      let longitude = toDegrees(Math.atan2(y, x));
+      while (longitude - previousLongitude > 180) longitude -= 360;
+      while (longitude - previousLongitude < -180) longitude += 360;
+      previousLongitude = longitude;
+      points.push([latitude, longitude]);
+    }
+    return points;
   }
 
   function openResult() {
@@ -225,48 +230,38 @@
     $('country-value').textContent = stage.country;
     $('city-value').textContent = stage.city;
     $('result-title').textContent = distance < 5 ? 'فوق‌العاده! خیلی نزدیک بودی' : distance < 100 ? 'عالی حدس زدی!' : distance < 1000 ? 'حدس خوبی بود!' : 'این یکی سخت بود!';
-    $('result-note').textContent = `مکان این مرحله «${stage.name}» است. نقطه طلایی محل واقعی و نشانگر آبی حدس تو را نشان می‌دهد.`;
+    $('result-note').textContent = `مکان این مرحله «${stage.name}» است. نقطه فیروزه‌ای محل واقعی و نشانگر طلایی حدس تو را نشان می‌دهد.`;
     $('run-score').textContent = fa(runScore);
     $('map-instruction').textContent = `فاصله حدس تو تا محل واقعی: ${Core.formatDistance(distance)}`;
     $('submit-guess').disabled = true;
 
-    answerMarker = new google.maps.Marker({
-      map,
-      position: stage.target,
-      title: `موقعیت واقعی: ${stage.city}`,
-      icon: { path: google.maps.SymbolPath.CIRCLE, scale: 9, fillColor: '#38d4cb', fillOpacity: 1, strokeColor: '#ffffff', strokeWeight: 2 }
-    });
-    answerLine = new google.maps.Polyline({
-      map,
-      path: [selectedGuess, stage.target],
-      geodesic: true,
-      strokeColor: '#f5c36b',
-      strokeOpacity: 0.95,
-      strokeWeight: 3
-    });
-    const meters = distance * 1000;
-    if (meters < 100) {
-      map.setCenter(stage.target);
-      map.setZoom(14);
-    } else {
-      const bounds = new google.maps.LatLngBounds();
-      bounds.extend(selectedGuess);
-      bounds.extend(stage.target);
-      map.fitBounds(bounds, 60);
-    }
+    answerMarker = L.circleMarker([stage.target.lat, stage.target.lng], {
+      radius: 9,
+      color: '#ffffff',
+      weight: 2,
+      fillColor: '#38d4cb',
+      fillOpacity: 1
+    }).addTo(map);
+    answerLine = L.polyline(greatCirclePoints(selectedGuess, stage.target), {
+      weight: 3,
+      color: '#f5c36b',
+      opacity: 0.95
+    }).addTo(map);
+
+    const bounds = L.latLngBounds(
+      [selectedGuess.lat, selectedGuess.lng],
+      [stage.target.lat, stage.target.lng]
+    );
+    if (distance < 0.5) map.setView([stage.target.lat, stage.target.lng], 13);
+    else map.fitBounds(bounds.pad(0.22), { maxZoom: 12 });
+
     $('result-card').classList.remove('is-hidden');
     $('next-stage').querySelector('span').textContent = currentStageIndex === stages.length - 1 ? 'دیدن نتیجه نهایی' : 'مرحله بعد';
 
-    const previousBest = Number(localStorage.getItem(BEST_SCORE_STORAGE) || 0);
-    if (points > previousBest) localStorage.setItem(BEST_SCORE_STORAGE, String(points));
     const previousRun = Number(localStorage.getItem(BEST_RUN_STORAGE) || 0);
     if (runScore > previousRun) localStorage.setItem(BEST_RUN_STORAGE, String(runScore));
     updateBestScore();
-  }
-
-  function updateBestScore() {
-    const value = Number(localStorage.getItem(BEST_RUN_STORAGE) || 0);
-    $('best-score').textContent = fa(value);
+    setStatus('پاسخ ثبت شد؛ حالا نتیجه مرحله را ببین.', 'success');
   }
 
   function finishGame() {
@@ -274,81 +269,65 @@
     $('finish-card').classList.remove('is-hidden');
     $('final-score').textContent = fa(runScore);
     $('final-best').textContent = `بهترین رکورد ثبت‌شده: ${fa(Number(localStorage.getItem(BEST_RUN_STORAGE) || runScore))} امتیاز`;
-  }
-
-  async function connectAndStart() {
-    const apiKey = $('api-key-input').value.trim();
-    if (!apiKey) {
-      setConnectionStatus('ابتدا کلید Google Maps API را وارد کن.', 'error');
-      $('api-key-input').focus();
-      return;
-    }
-    $('connect-button').disabled = true;
-    setConnectionStatus('در حال اتصال به سرویس نقشه و مدل سه‌بعدی…');
-    localStorage.setItem(API_KEY_STORAGE, apiKey);
-    if (loadedMapsApiKey && loadedMapsApiKey !== apiKey) {
-      setConnectionStatus('کلید تغییر کرد؛ صفحه برای بارگذاری سرویس با کلید جدید تازه‌سازی می‌شود.');
-      window.location.reload();
-      return;
-    }
-    try {
-      await Promise.all([initializeMap(apiKey), initialize3D(apiKey)]);
-      setConnectionStatus('اتصال برقرار شد؛ بازی شروع شد.', 'success');
-      runScore = 0;
-      $('home-screen').classList.add('is-hidden');
-      $('game-screen').classList.remove('is-hidden');
-      beginStage(0);
-    } catch (error) {
-      console.error('GeoPin connection error:', error);
-      setConnectionStatus(error.message || 'اتصال برقرار نشد. تنظیمات Google Cloud را بررسی کن.', 'error');
-      showSceneMessage('اتصال کامل نشد.', 'کلید API و سرویس‌های فعال‌شده در Google Cloud را بررسی کن.');
-    } finally {
-      $('connect-button').disabled = false;
-    }
+    setStatus('مسابقه به پایان رسید. می‌توانی دوباره بازی کنی.');
   }
 
   function nextStage() {
-    if (currentStageIndex >= stages.length - 1) {
-      finishGame();
-      return;
+    if (currentStageIndex >= stages.length - 1) finishGame();
+    else {
+      beginStage(currentStageIndex + 1);
+      setStatus('مرحله بعد آماده است. محل را روی نقشه حدس بزن.');
     }
-    beginStage(currentStageIndex + 1);
   }
 
   function restartGame() {
     runScore = 0;
     beginStage(0);
     $('finish-card').classList.add('is-hidden');
+    setStatus('بازی از مرحله اول شروع شد.');
   }
 
-  function returnHome() {
-    $('game-screen').classList.add('is-hidden');
-    $('home-screen').classList.remove('is-hidden');
-    $('api-key-input').focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  async function startGame() {
+    if (initializationStarted) return;
+    initializationStarted = true;
+    $('restart-button').disabled = true;
+    setStatus('در حال آماده‌سازی نقشه و دنیای سه‌بعدی…');
+    try {
+      const results = await Promise.allSettled([initializeMap(), initialize3D()]);
+      const mapReady = results[0].status === 'fulfilled';
+      const globeReady = results[1].status === 'fulfilled';
+      if (!mapReady) throw results[0].reason;
+      if (!globeReady) {
+        showSceneMessage('نمای سه‌بعدی بارگذاری نشد.', 'بازی نقشه‌ای قابل اجراست؛ اتصال اینترنت را بررسی کن.');
+        setStatus('نقشه آماده است؛ اتصال نمای سه‌بعدی با خطا روبه‌رو شد.', 'warning');
+      } else {
+        hideSceneMessage();
+        setStatus('دنیای سه‌بعدی آماده است؛ مرحله اول شروع شد.', 'success');
+      }
+      beginStage(0);
+      $('restart-button').disabled = false;
+    } catch (error) {
+      console.error('GeoPin startup error:', error);
+      showSceneMessage('اتصال نقشه کامل نشد.', 'این بازی برای دریافت نقشه‌ها به اینترنت نیاز دارد.');
+      setStatus(error.message || 'نقشه بارگذاری نشد. اتصال اینترنت را بررسی کن.', 'error');
+      $('restart-button').disabled = false;
+      initializationStarted = false;
+    }
   }
 
   function init() {
-    $('stage-total').textContent = fa(stages.length);
+    if (!stages.length || !Core) {
+      setStatus('فایل‌های بازی کامل بارگذاری نشده‌اند.', 'error');
+      return;
+    }
     $('stage-count').textContent = fa(stages.length);
-    $('api-key-input').value = localStorage.getItem(API_KEY_STORAGE) || '';
     updateBestScore();
-
-    $('connect-button').addEventListener('click', connectAndStart);
     $('submit-guess').addEventListener('click', openResult);
     $('next-stage').addEventListener('click', nextStage);
     $('restart-game').addEventListener('click', restartGame);
-    $('back-home').addEventListener('click', returnHome);
-    $('settings-button').addEventListener('click', returnHome);
+    $('restart-button').addEventListener('click', restartGame);
     $('recenter-scene').addEventListener('click', flyToCurrentStage);
-    $('toggle-key').addEventListener('click', () => {
-      const input = $('api-key-input');
-      input.type = input.type === 'password' ? 'text' : 'password';
-      $('toggle-key').textContent = input.type === 'password' ? 'نمایش' : 'مخفی';
-    });
-    $('api-key-input').addEventListener('keydown', event => {
-      if (event.key === 'Enter') connectAndStart();
-    });
+    startGame();
   }
 
   document.addEventListener('DOMContentLoaded', init);
