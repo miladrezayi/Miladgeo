@@ -6,7 +6,9 @@
   let stages = (window.GEOPIN_STAGES || []).slice();
   const countries = window.GEOPIN_COUNTRIES || [];
   const BEST_RUN_STORAGE = 'geopin3d.bestRunScore';
-  const PROGRESS_STORAGE = 'geopin3d.progress.v3';
+  const PROGRESS_STORAGE = 'geopin3d.progress.v4';
+  const STAGE_RECORDS_STORAGE = 'geopin3d.stageRecords.v1';
+  const STAGE_PAGE_SIZE = 30;
   const STREET_VIEW_MODE_STORAGE = 'geopin3d.streetViewMode';
 
   let map = null;
@@ -288,10 +290,11 @@
     const stage = currentStage();
     $('stage-number').textContent = fa(stage.id);
     $('stage-count').textContent = fa(stages.length);
+    renderStageOverview(0);
     $('progress-bar').style.width = `${((index + 1) / stages.length) * 100}%`;
     $('run-score').textContent = fa(runScore);
     $('confirm-guess').classList.add('is-hidden');
-    $('result-card').classList.add('is-hidden');
+    $('result-overlay').classList.add('is-hidden');
     $('finish-card').classList.add('is-hidden');
     $('map-instruction').textContent = 'نقطه حدست را روی نقشه انتخاب کن.';
     if (map) {
@@ -385,6 +388,79 @@
     return points;
   }
 
+
+  function readStageRecords() {
+    try {
+      const value = JSON.parse(localStorage.getItem(STAGE_RECORDS_STORAGE) || '{}');
+      return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    } catch (_) { return {}; }
+  }
+
+  function stageStars(points) {
+    if (points >= 4000) return 3;
+    if (points >= 2000) return 2;
+    return points > 0 ? 1 : 0;
+  }
+
+  function getUnlockedStageCount() {
+    const records = readStageRecords();
+    let unlocked = 1;
+    stages.forEach((stage, index) => {
+      if (records[stage.id]) unlocked = Math.max(unlocked, index + 2);
+    });
+    const saved = loadProgress();
+    if (saved && Number.isInteger(saved.stageIndex)) unlocked = Math.max(unlocked, saved.stageIndex + 1);
+    return Math.min(stages.length, unlocked);
+  }
+
+  function renderStageOverview(page = 0) {
+    const totalPages = Math.ceil(stages.length / STAGE_PAGE_SIZE);
+    const currentPage = Math.max(0, Math.min(page, totalPages - 1));
+    const first = currentPage * STAGE_PAGE_SIZE;
+    const records = readStageRecords();
+    const unlockedCount = getUnlockedStageCount();
+    const grid = $('stage-grid');
+    grid.replaceChildren();
+    stages.slice(first, first + STAGE_PAGE_SIZE).forEach((stage, offset) => {
+      const index = first + offset;
+      const record = records[stage.id];
+      const unlocked = index < unlockedCount;
+      const tile = document.createElement('button');
+      tile.type = 'button';
+      tile.className = 'stage-tile' + (unlocked ? '' : ' is-locked') + (record ? ' is-completed' : '');
+      tile.disabled = !unlocked;
+      tile.setAttribute('aria-label', unlocked ? ('مرحله ' + stage.id + (record ? '، ' + stageStars(record.points) + ' ستاره' : '، باز')) : ('مرحله ' + stage.id + ' قفل'));
+      const number = document.createElement('strong');
+      number.textContent = fa(stage.id);
+      const stars = document.createElement('span');
+      stars.className = 'stage-tile-stars';
+      stars.textContent = record ? ('★'.repeat(stageStars(record.points)) + '☆'.repeat(3-stageStars(record.points))) : (unlocked ? '— — —' : '🔒');
+      const status = document.createElement('small');
+      status.textContent = record ? 'تمام‌شده' : (unlocked ? 'باز' : 'قفل');
+      tile.append(number, stars, status);
+      if (unlocked) tile.addEventListener('click', () => {
+        $('stage-overview-overlay').classList.add('is-hidden');
+        $('game-menu-overlay').classList.add('is-hidden');
+        runScore = 0;
+        scoreBeforeStage = 0;
+        beginStage(index);
+        setStatus('مرحله ' + fa(stage.id) + ' انتخاب شد.', 'success');
+      });
+      grid.append(tile);
+    });
+    $('stage-page-label').textContent = fa(currentPage + 1) + ' / ' + fa(totalPages);
+    $('stage-page-prev').disabled = currentPage === 0;
+    $('stage-page-next').disabled = currentPage === totalPages - 1;
+    $('stage-page-prev').onclick = () => renderStageOverview(currentPage - 1);
+    $('stage-page-next').onclick = () => renderStageOverview(currentPage + 1);
+  }
+
+  function openStageOverview() {
+    $('game-menu-overlay').classList.add('is-hidden');
+    renderStageOverview(0);
+    $('stage-overview-overlay').classList.remove('is-hidden');
+  }
+
   function openResult() {
     if (!selectedGuess || stageAnswered) return;
     const stage = currentStage();
@@ -392,6 +468,14 @@
     const points = Core.scoreFromDistance(distance);
     stageAnswered = true;
     runScore += points;
+    const records = readStageRecords();
+    const previous = records[stage.id];
+    if (!previous || points > Number(previous.points || 0)) {
+      records[stage.id] = { points, distanceKm: distance, stars: stageStars(points), updatedAt: Date.now() };
+      try { localStorage.setItem(STAGE_RECORDS_STORAGE, JSON.stringify(records)); } catch (_) {}
+    }
+    $('result-stars').textContent = '★'.repeat(stageStars(points)) + '☆'.repeat(3-stageStars(points));
+    $('result-stars').setAttribute('aria-label', stageStars(points) + ' ستاره از ۳');
     saveProgress();
 
     $('earned-points').textContent = fa(points);
@@ -423,7 +507,7 @@
     if (distance < 0.5) map.setView([stage.target.lat, stage.target.lng], 13);
     else map.fitBounds(bounds.pad(0.22), { maxZoom: 12 });
 
-    $('result-card').classList.remove('is-hidden');
+    $('result-overlay').classList.remove('is-hidden');
     $('next-stage').querySelector('span').textContent = currentStageIndex === stages.length - 1 ? 'دیدن نتیجه نهایی' : 'مرحله بعدی';
 
     const previousRun = Number(localStorage.getItem(BEST_RUN_STORAGE) || 0);
@@ -433,7 +517,7 @@
   }
 
   function finishGame() {
-    $('result-card').classList.add('is-hidden');
+    $('result-overlay').classList.add('is-hidden');
     $('finish-card').classList.remove('is-hidden');
     $('final-score').textContent = fa(runScore);
     $('final-best').textContent = `بهترین رکورد: ${fa(Number(localStorage.getItem(BEST_RUN_STORAGE) || runScore))}`;
@@ -512,6 +596,9 @@
     $('menu-button').addEventListener('click', openGameMenu);
     $('exit-button').addEventListener('click', requestGameExit);
     $('menu-resume').addEventListener('click', closeGameMenu);
+    $('menu-stages').addEventListener('click', openStageOverview);
+    $('stage-overview-close').addEventListener('click', () => $('stage-overview-overlay').classList.add('is-hidden'));
+    $('stage-overview-overlay').addEventListener('click', event => { if (event.target === $('stage-overview-overlay')) $('stage-overview-overlay').classList.add('is-hidden'); });
     $('menu-restart').addEventListener('click', () => {
       closeGameMenu();
       restartGame();
