@@ -284,3 +284,9 @@ test('guess map has a labeled road map by default and a satellite alternative', 
   assert.ok(app.includes('function setMapLayer(mode)'));
   assert.ok(app.includes('Imagery &copy; Esri, Vantor'));
 });
+
+test('result display keeps the guess map visible underneath the result overlay', () => {
+  assert.ok(app.includes("$('result-overlay').classList.remove('is-hidden')"));
+  assert.ok(app.includes('map.fitBounds(bounds.pad(0.2)'));
+  assert.ok(css.includes('.map-overlay.is-hidden{display:none!important}'));
+});

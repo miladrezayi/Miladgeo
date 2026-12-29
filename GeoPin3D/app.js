@@ -784,7 +784,6 @@
 
     twoPlayerRoundPoints = { 1: points1, 2: points2 };
     stopRoundTimer();
-    closeGuessMap();
     twoPlayerScores[1] += points1;
     twoPlayerScores[2] += points2;
     runScore = twoPlayerScores[1] + twoPlayerScores[2];
@@ -823,7 +822,6 @@
     const points = Core.scoreFromDistance(distance);
     stageAnswered = true;
     stopRoundTimer();
-    closeGuessMap();
     runScore += points;
 
     const records = readStageRecords();
