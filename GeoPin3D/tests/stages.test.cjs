@@ -3,15 +3,18 @@ const assert = require('node:assert/strict');
 const stages = require('../stages.js');
 const app = require('node:fs').readFileSync(require('node:path').join(__dirname, '../app.js'), 'utf8');
 
-test('game starts in a fixed, progressive 60-stage order', () => {
-  assert.equal(stages.length, 60);
-  assert.deepEqual(stages.map(stage => stage.id), Array.from({ length: 60 }, (_, index) => index + 1));
+test('game starts in a fixed, progressive 100-stage order', () => {
+  assert.equal(stages.length, 100);
+  assert.deepEqual(stages.map(stage => stage.id), Array.from({ length: 100 }, (_, index) => index + 1));
   assert.equal(stages[0].name, 'برج ایفل');
   assert.equal(stages[1].name, 'کولوسئوم');
   assert.deepEqual(stages.slice(0,15).map(s=>s.difficulty), Array(15).fill('آسان'));
   assert.deepEqual(stages.slice(15,35).map(s=>s.difficulty), Array(20).fill('متوسط'));
   assert.deepEqual(stages.slice(35,50).map(s=>s.difficulty), Array(15).fill('سخت'));
-  assert.deepEqual(stages.slice(50).map(s=>s.difficulty), Array(10).fill('حرفه‌ای'));
+  assert.deepEqual(stages.slice(50,60).map(s=>s.difficulty), Array(10).fill('حرفه‌ای'));
+  assert.deepEqual(stages.slice(60,75).map(s=>s.difficulty), Array(15).fill('متوسط'));
+  assert.deepEqual(stages.slice(75,90).map(s=>s.difficulty), Array(15).fill('سخت'));
+  assert.deepEqual(stages.slice(90,100).map(s=>s.difficulty), Array(10).fill('حرفه‌ای'));
   assert.equal(new Set(stages.map(stage => stage.id)).size, stages.length);
 });
 
@@ -25,7 +28,7 @@ test('every stage has answer metadata and valid WGS84 target coordinates', () =>
 });
 
 test('stage list is deterministic and progress uses a clean versioned key', () => {
-  assert.match(app, /geopin3d\.progress\.v2/);
+  assert.match(app, /geopin3d\.progress\.v3/);
   assert.doesNotMatch(app, /shuffleStages|stageOrder/);
   assert.match(app, /beginStage\(saved\.stageIndex\)/);
   assert.match(app, /beginStage\(0\)/);
