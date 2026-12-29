@@ -231,6 +231,11 @@ test('the eight MiladGeo theme palettes are available, selectable and persistent
   assert.ok(app.includes("localStorage.setItem(GAME_THEME_STORAGE, selected)"));
   assert.ok(css.includes(':root[data-game-theme="digital"]'));
   assert.ok(css.includes('.theme-swatch[data-preview="digital"]'));
+  assert.ok(app.includes("let savedTheme = 'digital'"));
+  assert.ok(html.includes('دیجیتالی MiladGeo'));
+  assert.ok(css.includes('--bg:#222722;--panel:#aeb6a0;--panel-2:#d3d6cb'));
+  assert.ok(css.includes('linear-gradient(145deg,#eef2ea 0%,#d3dbce 48%,#aebbad 100%)'));
+  assert.ok(css.includes('#1e5130'));
 });
 
 test('two-player round totals remain separate and reset only when the next stage begins', () => {
