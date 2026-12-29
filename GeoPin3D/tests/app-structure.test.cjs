@@ -140,7 +140,7 @@ test('map taps and country labels both reveal the map confirmation check', () =>
 
 
 test('map confirmation and next-stage actions are visibly larger and labeled', () => {
-  assert.match(html, /id="confirm-guess"[^>]*>\s*<span[^>]*>✓<\\/span><small>تأیید حدس<\\/small>/);
+  assert.ok(html.includes('<span aria-hidden="true">✓</span><small>تأیید حدس</small>'));
   assert.match(app, /radius: 14/);
   assert.match(app, /fillColor: '#ff4fa6'/);
   assert.match(app, /'مرحله بعدی'/);
