@@ -6,6 +6,8 @@
   const stages = window.GEOPIN_STAGES || [];
   const countries = window.GEOPIN_COUNTRIES || [];
   const BEST_RUN_STORAGE = 'geopin3d.bestRunScore';
+  const PROGRESS_STORAGE = 'geopin3d.progress.v1';
+  const STREET_VIEW_MODE_STORAGE = 'geopin3d.streetViewMode';
 
   let map = null;
   let viewer = null;
@@ -21,6 +23,8 @@
   let initializationStarted = false;
   let countryLabelLayer = null;
   let selectedCountryCode = '';
+  let streetViewMode = false;
+  let scoreBeforeStage = 0;
 
   const fa = value => Number(value || 0).toLocaleString('fa-IR');
   const currentStage = () => stages[currentStageIndex];
@@ -265,6 +269,7 @@
 
   function beginStage(index) {
     currentStageIndex = index;
+    scoreBeforeStage = runScore;
     stageAnswered = false;
     selectedCountryCode = '';
     const countryPicker = $('country-picker');
@@ -284,6 +289,45 @@
       setTimeout(() => map.invalidateSize(), 80);
     }
     flyToCurrentStage();
+    updateStreetView();
+    saveProgress();
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(PROGRESS_STORAGE, JSON.stringify({
+        stageIndex: currentStageIndex,
+        score: runScore,
+        scoreBeforeStage,
+        answered: stageAnswered,
+        guess: selectedGuess
+      }));
+    } catch (error) { console.warn('GeoPin progress could not be saved:', error); }
+  }
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(PROGRESS_STORAGE) || 'null');
+      if (!saved || !Number.isInteger(saved.stageIndex) || saved.stageIndex < 0 || saved.stageIndex >= stages.length) return null;
+      return saved;
+    } catch (_) { return null; }
+  }
+
+  function updateStreetView() {
+    const frame = $('streetview-frame');
+    const globe = $('cesium-viewer');
+    const stage = currentStage();
+    if (!frame || !stage) return;
+    const point = stage.target.lat + ',' + stage.target.lng;
+    const src = 'https://www.google.com/maps?layer=c&cbll=' + encodeURIComponent(point) + '&output=svembed';
+    if (frame.dataset.location !== point) {
+      frame.src = src;
+      frame.dataset.location = point;
+    }
+    frame.classList.toggle('is-hidden', !streetViewMode);
+    if (globe) globe.classList.toggle('is-hidden', streetViewMode);
+    const toggle = $('streetview-toggle');
+    if (toggle) toggle.textContent = streetViewMode ? 'نمای کره سه‌بعدی' : 'نمای خیابانی ۳۶۰°';
   }
 
   function updateBestScore() {
@@ -324,6 +368,7 @@
     const points = Core.scoreFromDistance(distance);
     stageAnswered = true;
     runScore += points;
+    saveProgress();
 
     $('earned-points').textContent = fa(points);
     $('distance-value').textContent = Core.formatDistance(distance);
@@ -367,6 +412,7 @@
     $('finish-card').classList.remove('is-hidden');
     $('final-score').textContent = fa(runScore);
     $('final-best').textContent = `بهترین رکورد ثبت‌شده: ${fa(Number(localStorage.getItem(BEST_RUN_STORAGE) || runScore))} امتیاز`;
+    localStorage.removeItem(PROGRESS_STORAGE);
     setStatus('مسابقه به پایان رسید. می‌توانی دوباره بازی کنی.');
   }
 
@@ -380,6 +426,8 @@
 
   function restartGame() {
     runScore = 0;
+    scoreBeforeStage = 0;
+    localStorage.removeItem(PROGRESS_STORAGE);
     beginStage(0);
     $('finish-card').classList.add('is-hidden');
     setStatus('بازی از مرحله اول شروع شد.');
@@ -405,7 +453,22 @@
         hideSceneMessage();
         setStatus('بازی آماده است؛ تصاویر ماهواره‌ای نمایش داده می‌شوند، اما مدل ساختمان‌های سه‌بعدی از سرویس میزبان دریافت نشد.', 'warning');
       }
-      beginStage(0);
+      const saved = loadProgress();
+      if (saved) {
+        runScore = Number(saved.score) || 0;
+        scoreBeforeStage = Number(saved.scoreBeforeStage) || 0;
+        beginStage(saved.stageIndex);
+        if (saved.answered && saved.guess && Number.isFinite(saved.guess.lat) && Number.isFinite(saved.guess.lng)) {
+          runScore = scoreBeforeStage;
+          selectedGuess = saved.guess;
+          openResult();
+        }
+        setStatus('بازی از مرحله ' + fa(saved.stageIndex + 1) + ' ادامه پیدا کرد.', 'success');
+      } else {
+        runScore = 0;
+        beginStage(0);
+        setStatus('دنیای بازی آماده است؛ مرحله اول شروع شد.', 'success');
+      }
       $('restart-button').disabled = false;
     } catch (error) {
       console.error('GeoPin startup error:', error);
@@ -428,6 +491,13 @@
     $('restart-game').addEventListener('click', restartGame);
     $('restart-button').addEventListener('click', restartGame);
     $('recenter-scene').addEventListener('click', flyToCurrentStage);
+    const savedMode = localStorage.getItem(STREET_VIEW_MODE_STORAGE);
+    streetViewMode = savedMode === 'street';
+    $('streetview-toggle').addEventListener('click', () => {
+      streetViewMode = !streetViewMode;
+      localStorage.setItem(STREET_VIEW_MODE_STORAGE, streetViewMode ? 'street' : 'globe');
+      updateStreetView();
+    });
     startGame();
   }
 
