@@ -212,6 +212,7 @@ jobs:
           ls -lh "$APK"
           unzip -l "$APK" | grep -q 'assets/cesium/Cesium.js'
           unzip -l "$APK" | grep -q 'assets/leaflet/leaflet.js'
+          for f in 01-chill-out-music.mp3 02-awakening.mp3 03-piano-waves.mp3; do unzip -l "$APK" | grep -q "assets/music/$f"; done
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4

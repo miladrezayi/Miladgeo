@@ -33,7 +33,7 @@ TRACKS = [
     },
 ]
 
-USER_AGENT = "Mozilla/5.0 (compatible; GeogussrPro/2.5.0; +https://github.com/miladrezayi/Miladgeo)"
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 CDN_PATTERN = re.compile(r"""https?://cdn[.]pixabay[.]com/audio/[^ "'<>]+?[.]mp3(?:[?][^ "'<>]*)?""", re.I)
 
 
@@ -76,7 +76,14 @@ def request_bytes(url: str, referer: str) -> tuple[bytes, str]:
     request = Request(url, headers={
         "User-Agent": USER_AGENT,
         "Referer": referer,
-        "Accept": "text/html,audio/mpeg,*/*",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,audio/mpeg,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+        "Sec-Fetch-Dest": "document" if "pixabay.com" in url else "empty",
+        "Sec-Fetch-Mode": "navigate" if "pixabay.com" in url else "no-cors",
+        "Sec-Fetch-Site": "same-origin" if "pixabay.com" in url else "cross-site",
+        "Upgrade-Insecure-Requests": "1",
     })
     with urlopen(request, timeout=60) as response:
         return response.read(), response.headers.get("Content-Type", "")
