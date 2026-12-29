@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const stages = require('../stages.js');
 const app = require('node:fs').readFileSync(require('node:path').join(__dirname, '../app.js'), 'utf8');
 
-test('game starts in a fixed, progressive 200-stage order', () => {
-  assert.equal(stages.length, 200);
-  assert.deepEqual(stages.map(stage => stage.id), Array.from({ length: 200 }, (_, index) => index + 1));
+test('game starts in a fixed, progressive 500-stage order', () => {
+  assert.equal(stages.length, 500);
+  assert.deepEqual(stages.map(stage => stage.id), Array.from({ length: 500 }, (_, index) => index + 1));
   assert.equal(stages[0].name, 'برج ایفل');
   assert.equal(stages[1].name, 'کولوسئوم');
   assert.deepEqual(stages.slice(0,15).map(s=>s.difficulty), Array(15).fill('آسان'));
@@ -17,6 +17,9 @@ test('game starts in a fixed, progressive 200-stage order', () => {
   assert.deepEqual(stages.slice(90,100).map(s=>s.difficulty), Array(10).fill('حرفه‌ای'));
   assert.deepEqual(stages.slice(100,150).map(s=>s.difficulty), Array(50).fill('حرفه‌ای'));
   assert.deepEqual(stages.slice(150,200).map(s=>s.difficulty), Array(50).fill('حرفه‌ای'));
+  assert.deepEqual(stages.slice(200,300).map(s=>s.difficulty), Array(100).fill('متوسط'));
+  assert.deepEqual(stages.slice(300,400).map(s=>s.difficulty), Array(100).fill('دشوار'));
+  assert.deepEqual(stages.slice(400,500).map(s=>s.difficulty), Array(100).fill('حرفه‌ای'));
   assert.equal(new Set(stages.map(stage => stage.id)).size, stages.length);
 });
 
@@ -71,7 +74,7 @@ test('verified landmark coordinates match the named place and country', () => {
   assert.equal(stages.find(item => item.id === 57).city, 'قله اورست');
 });
 
-test('200 stages are globally unique by id and coordinate pair', () => {
-  assert.equal(new Set(stages.map(s => s.id)).size, 200);
-  assert.equal(new Set(stages.map(s => s.target.lat + ',' + s.target.lng)).size, 200);
+test('500 stages are globally unique by id and coordinate pair', () => {
+  assert.equal(new Set(stages.map(s => s.id)).size, 500);
+  assert.equal(new Set(stages.map(s => s.target.lat + ',' + s.target.lng)).size, 500);
 });
