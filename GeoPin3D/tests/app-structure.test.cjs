@@ -173,3 +173,19 @@ test('result panel is mounted in a dedicated viewport overlay, not inside the cl
   assert.ok(app.includes("$('result-overlay').classList.remove('is-hidden')"));
   assert.ok(css.includes('.result-overlay #result-card'));
 });
+
+test('Stage Overview supports horizontal touch swipes without activating a stage tile', () => {
+  assert.ok(html.includes('۲۰۰ مرحله · هر صفحه ۳۰ مرحله'));
+  assert.ok(html.includes('برای تغییر صفحه، به چپ یا راست بکشید'));
+  assert.ok(app.includes("addEventListener('touchstart'"));
+  assert.ok(app.includes("addEventListener('touchend'"));
+  assert.ok(app.includes('stageOverviewPage + (deltaX < 0 ? 1 : -1)'));
+  assert.ok(app.includes('stageOverviewSwipeConsumed'));
+  assert.match(css, /\.stage-overview-dialog\{[^}]*touch-action:pan-y/);
+});
+test('launcher artwork is padded to remain completely visible under round Android icon masks', () => {
+  assert.ok(wf.includes('ImageOps.contain'));
+  assert.ok(wf.includes('(340, 340)'));
+  assert.ok(wf.includes('(512, 512)'));
+  assert.ok(wf.includes('ic_geopin.jpg'));
+});

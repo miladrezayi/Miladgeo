@@ -67,7 +67,20 @@ jobs:
           cp GeoPin3D/countries.js app/src/main/assets/countries.js
           cp GeoPin3D/eagle-mascot.svg app/src/main/assets/eagle-mascot.svg
           cp GeoPin3D/app-icon.svg app/src/main/assets/app-icon.svg
-          cp GeoPin3D/app-icon.jpg app/src/main/res/drawable-nodpi/ic_geopin.jpg
+          python -m pip install --disable-pip-version-check Pillow
+          python - <<'PY'
+          from PIL import Image, ImageOps
+
+          source = Image.open('GeoPin3D/app-icon.jpg').convert('RGB')
+          artwork = ImageOps.contain(source, (340, 340), method=Image.Resampling.LANCZOS)
+          canvas = Image.new('RGB', (512, 512), (45, 4, 75))
+          offset = ((512 - artwork.width) // 2, (512 - artwork.height) // 2)
+          canvas.paste(artwork, offset)
+          canvas.save(
+              'app/src/main/res/drawable-nodpi/ic_geopin.jpg',
+              format='JPEG', quality=95, optimize=True, subsampling=0
+          )
+          PY
           cp GeoPin3D/android/MainActivity.java app/src/main/java/com/miladgeo/geopin3d/MainActivity.java
 
           # Re:Earth Buildings uses the current 3D Tiles 1.1 + glTF extension set.
@@ -117,8 +130,8 @@ jobs:
                   applicationId 'com.miladgeo.geopin3d'
                   minSdk 23
                   targetSdk 35
-                  versionCode 18
-                  versionName '1.9.0'
+                  versionCode 19
+                  versionName '1.9.1'
               }
 
               compileOptions {

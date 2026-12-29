@@ -481,3 +481,9 @@ body{height:100dvh;min-height:0;overflow:hidden}
 .stage-overview-footer strong{font-size:12px;color:#ffd5ea}
 @media(max-height:700px){.result-overlay #result-card{max-height:100%}.result-overlay .eagle-guide-wrap{min-height:62px}.result-overlay .eagle-guide{height:54px!important}.result-overlay .result-top{padding-top:10px!important;padding-bottom:7px!important}.result-overlay .result-metrics{padding-top:5px!important;padding-bottom:5px!important}.result-overlay #next-stage{min-height:54px!important}.stage-overview-dialog{padding:9px}.stage-tile strong{font-size:13px}}
 @media(max-width:360px){.stage-overview-dialog{padding:9px}.stage-grid{gap:4px}.stage-tile-stars{font-size:8px}.stage-tile strong{font-size:13px}}
+
+/* 1.9.1 — native-feeling horizontal paging in Stage Overview */
+.stage-overview-dialog{touch-action:pan-y;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.stage-grid{touch-action:pan-y}
+.stage-swipe-hint{margin-top:7px;text-align:center;color:rgba(255,215,238,.68);font-size:9px;line-height:1.5;pointer-events:none}
+.stage-overview-footer button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}

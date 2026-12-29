@@ -9,6 +9,8 @@
   const PROGRESS_STORAGE = 'geopin3d.progress.v4';
   const STAGE_RECORDS_STORAGE = 'geopin3d.stageRecords.v1';
   const STAGE_PAGE_SIZE = 30;
+  let stageOverviewPage = 0;
+  let stageOverviewSwipeConsumed = false;
   const STREET_VIEW_MODE_STORAGE = 'geopin3d.streetViewMode';
 
   let map = null;
@@ -416,6 +418,7 @@
   function renderStageOverview(page = 0) {
     const totalPages = Math.ceil(stages.length / STAGE_PAGE_SIZE);
     const currentPage = Math.max(0, Math.min(page, totalPages - 1));
+    stageOverviewPage = currentPage;
     const first = currentPage * STAGE_PAGE_SIZE;
     const records = readStageRecords();
     const unlockedCount = getUnlockedStageCount();
@@ -439,6 +442,10 @@
       status.textContent = record ? 'تمام‌شده' : (unlocked ? 'باز' : 'قفل');
       tile.append(number, stars, status);
       if (unlocked) tile.addEventListener('click', () => {
+        if (stageOverviewSwipeConsumed) {
+          stageOverviewSwipeConsumed = false;
+          return;
+        }
         $('stage-overview-overlay').classList.add('is-hidden');
         $('game-menu-overlay').classList.add('is-hidden');
         runScore = 0;
@@ -598,6 +605,31 @@
     $('menu-resume').addEventListener('click', closeGameMenu);
     $('menu-stages').addEventListener('click', openStageOverview);
     $('stage-overview-close').addEventListener('click', () => $('stage-overview-overlay').classList.add('is-hidden'));
+    const overviewDialog = document.querySelector('.stage-overview-dialog');
+    if (overviewDialog && !overviewDialog.dataset.swipeBound) {
+      overviewDialog.dataset.swipeBound = 'true';
+      let touchStart = null;
+      overviewDialog.addEventListener('touchstart', event => {
+        if (!event.changedTouches || event.changedTouches.length !== 1) return;
+        const touch = event.changedTouches[0];
+        touchStart = { x: touch.clientX, y: touch.clientY };
+      }, { passive: true });
+      overviewDialog.addEventListener('touchend', event => {
+        if (!touchStart || !event.changedTouches || !event.changedTouches.length) return;
+        const touch = event.changedTouches[0];
+        const deltaX = touch.clientX - touchStart.x;
+        const deltaY = touch.clientY - touchStart.y;
+        touchStart = null;
+        if (Math.abs(deltaX) < 52 || Math.abs(deltaX) < Math.abs(deltaY) * 1.25) return;
+        const nextPage = stageOverviewPage + (deltaX < 0 ? 1 : -1);
+        const lastPage = Math.ceil(stages.length / STAGE_PAGE_SIZE) - 1;
+        if (nextPage < 0 || nextPage > lastPage) return;
+        stageOverviewSwipeConsumed = true;
+        renderStageOverview(nextPage);
+        window.setTimeout(() => { stageOverviewSwipeConsumed = false; }, 500);
+      }, { passive: true });
+      overviewDialog.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
+    }
     $('stage-overview-overlay').addEventListener('click', event => { if (event.target === $('stage-overview-overlay')) $('stage-overview-overlay').classList.add('is-hidden'); });
     $('menu-restart').addEventListener('click', () => {
       closeGameMenu();
