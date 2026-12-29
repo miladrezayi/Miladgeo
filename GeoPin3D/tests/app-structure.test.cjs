@@ -343,22 +343,22 @@ test('map uses a visible CARTO road layer with a fallback and compact global lab
   assert.ok(app.includes('visibleLayer.redraw()'));
 });
 
-test('three Pixabay background tracks are bundled, selectable and playable from the menu', () => {
+test('three redistributable background tracks are bundled, selectable and playable from the menu', () => {
   for (const id of ['background-music','music-toggle','music-track-select','music-volume','music-status']) {
     assert.ok(html.includes('id="' + id + '"'), 'missing music control ' + id);
   }
   assert.ok(app.includes('const MUSIC_TRACKS'));
-  assert.ok(app.includes('01-chill-out-music.mp3'));
-  assert.ok(app.includes('02-awakening.mp3'));
-  assert.ok(app.includes('03-piano-waves.mp3'));
+  assert.ok(app.includes('01-nocturne-chopin.mp3'));
+  assert.ok(app.includes('02-clair-de-lune.mp3'));
+  assert.ok(app.includes('03-gymnopedie-no-1.mp3'));
   assert.ok(app.includes('function initBackgroundMusic()'));
   assert.ok(app.includes('audio.play()'));
   assert.ok(app.includes("audio.addEventListener('ended'"));
   assert.ok(wf.includes('Download Pixabay licensed background music'));
   assert.ok(wf.includes('python3 GeoPin3D/scripts/download_music.py app/src/main/assets/music'));
-  assert.ok(wf.includes('01-chill-out-music.mp3'));
-  assert.ok(wf.includes('02-awakening.mp3'));
-  assert.ok(wf.includes('03-piano-waves.mp3'));
+  assert.ok(wf.includes('01-nocturne-chopin.mp3'));
+  assert.ok(wf.includes('02-clair-de-lune.mp3'));
+  assert.ok(wf.includes('03-gymnopedie-no-1.mp3'));
 });
 
 test('Android WebView permits the requested background audio playback', () => {

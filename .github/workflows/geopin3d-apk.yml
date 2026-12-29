@@ -53,7 +53,7 @@ jobs:
       - name: Validate music downloader
         run: python3 -m py_compile GeoPin3D/scripts/download_music.py
 
-      - name: Download Pixabay licensed background music
+      - name: Download public-domain and Creative Commons background music
         run: python3 GeoPin3D/scripts/download_music.py app/src/main/assets/music
 
       - name: Prepare standalone Android project and bundled engines
@@ -193,7 +193,7 @@ jobs:
           test -s app/src/main/assets/countries.js
           test -s app/src/main/assets/eagle-mascot.svg
           test -s app/src/main/assets/eagle-menu.webp
-          for f in 01-chill-out-music.mp3 02-awakening.mp3 03-piano-waves.mp3; do test -s "app/src/main/assets/music/$f"; done
+          for f in 01-nocturne-chopin.mp3 02-clair-de-lune.mp3 03-gymnopedie-no-1.mp3; do test -s "app/src/main/assets/music/$f"; done
           test -s app/src/main/assets/app-icon.svg
           test -s app/src/main/res/drawable-nodpi/ic_geopin.jpg
           grep -q 'startGame()' app/src/main/assets/app.js
@@ -212,7 +212,7 @@ jobs:
           ls -lh "$APK"
           unzip -l "$APK" | grep -q 'assets/cesium/Cesium.js'
           unzip -l "$APK" | grep -q 'assets/leaflet/leaflet.js'
-          for f in 01-chill-out-music.mp3 02-awakening.mp3 03-piano-waves.mp3; do unzip -l "$APK" | grep -q "assets/music/$f"; done
+          for f in 01-nocturne-chopin.mp3 02-clair-de-lune.mp3 03-gymnopedie-no-1.mp3; do unzip -l "$APK" | grep -q "assets/music/$f"; done
 
       - name: Upload installable APK
         uses: actions/upload-artifact@v4

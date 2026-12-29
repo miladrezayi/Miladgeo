@@ -34,22 +34,25 @@
   const MUSIC_PREF_STORAGE = 'geogussrpro.music.v1';
   const MUSIC_TRACKS = Object.freeze([
     {
-      title: 'Chill Out Music',
-      artist: 'JuliusH',
-      src: 'music/01-chill-out-music.mp3',
-      page: 'https://pixabay.com/music/beats-chill-out-music-3943/'
+      title: 'Nocturne Op. 9 No. 2',
+      artist: 'Frédéric Chopin',
+      src: 'music/01-nocturne-chopin.mp3',
+      page: 'https://commons.wikimedia.org/wiki/File:Nocturne_Op._9_no._2_in_E_flat_major.mp3',
+      license: 'CC0 1.0'
     },
     {
-      title: 'Awakening',
-      artist: 'JuliusH',
-      src: 'music/02-awakening.mp3',
-      page: 'https://pixabay.com/music/ambient-awakening-chill-out-music-1295/'
+      title: 'Clair de Lune',
+      artist: 'Wright Brass · United States Air Force Band of Flight',
+      src: 'music/02-clair-de-lune.mp3',
+      page: 'https://commons.wikimedia.org/wiki/File:Clair_de_Lune_-_Wright_Brass_-_United_States_Air_Force_Band_of_Flight.mp3',
+      license: 'Public Domain (US federal government)'
     },
     {
-      title: 'Piano Waves',
-      artist: 'JuliusH',
-      src: 'music/03-piano-waves.mp3',
-      page: 'https://pixabay.com/music/ambient-piano-waves-ambient-piano-chill-out-music-3552/'
+      title: 'Gymnopédie No. 1',
+      artist: 'Erik Satie · performance by Kevin MacLeod',
+      src: 'music/03-gymnopedie-no-1.mp3',
+      page: 'https://commons.wikimedia.org/wiki/File:Gymnopedie_No._1_(ISRC_USUAN1100787).mp3',
+      license: 'CC BY 3.0 · attribution required'
     }
   ]);
   let musicTrackIndex = 0;
