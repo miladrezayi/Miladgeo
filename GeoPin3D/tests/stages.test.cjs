@@ -2,9 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const stages = require('../stages.js');
 
-test('first release has ten sequential stages with unique ids', () => {
-  assert.equal(stages.length, 10);
-  assert.deepEqual(stages.map(stage => stage.id), [1,2,3,4,5,6,7,8,9,10]);
+test('expanded game has 37 sequential stages with unique ids', () => {
+  assert.equal(stages.length, 37);
+  assert.deepEqual(stages.map(stage => stage.id), Array.from({ length: 37 }, (_, index) => index + 1));
   assert.equal(new Set(stages.map(stage => stage.id)).size, stages.length);
 });
 
