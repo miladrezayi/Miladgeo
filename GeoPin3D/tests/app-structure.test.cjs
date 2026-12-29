@@ -154,8 +154,8 @@ test('the 100-stage game includes the eagle guide in the result panel', () => {
   assert.ok(html.includes('عقاب راهنمای تو'));
   assert.ok(css.includes('.eagle-guide'));
   const stages = require(path.join(base, 'stages.js'));
-  assert.equal(stages.length, 150);
-  assert.equal(stages[149].id, 150);
+  assert.equal(stages.length, 200)
+  assert.equal(stages[199].id, 200);
 });
 
 test('stage overview has a 30-stage five by six grid and page navigation', () => {
