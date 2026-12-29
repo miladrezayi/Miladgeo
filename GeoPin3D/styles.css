@@ -19,3 +19,15 @@
 
 /* Google Street View panorama mode */
 .streetview-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#07131f;z-index:1}.scene-mode-control{position:absolute;top:10px;right:10px;z-index:4;border:1px solid rgba(56,212,203,.55);border-radius:9px;background:rgba(4,15,24,.88);color:#d9fffb;padding:9px 11px;font:600 11px Vazirmatn,sans-serif;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,.25)}
+
+
+/* GeoPin 3D polish: stronger world labels and refined gameplay surfaces */
+.country-label-icon{z-index:650!important;pointer-events:auto!important}
+.country-name-tag{font-size:10px;padding:4px 8px;border:1px solid rgba(115,242,228,.28);background:rgba(3,16,27,.88);box-shadow:0 3px 12px rgba(0,0,0,.48);backdrop-filter:blur(5px);transition:transform .15s,background .15s}
+.country-name-tag:hover{transform:translate(-50%,-50%) scale(1.08);background:rgba(9,93,96,.96)}
+.guess-map{box-shadow:inset 0 0 0 1px rgba(56,212,203,.12)}
+.map-card,.visual-card{box-shadow:0 16px 42px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.025)}
+.progress-track{height:6px;background:rgba(126,164,185,.15)}
+.progress-track div{box-shadow:0 0 12px rgba(56,212,203,.36)}
+.score-pill{backdrop-filter:blur(8px)}
+@media(max-width:520px){.country-name-tag{font-size:9px;padding:3px 6px}}
