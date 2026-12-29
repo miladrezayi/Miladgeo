@@ -58,7 +58,7 @@ test('Street View panorama mode is wired to the current stage coordinates', () =
 });
 
 test('stage progress and score are persisted and restored after reopening', () => {
-  assert.ok(app.includes("const PROGRESS_STORAGE = 'geopin3d.progress.v2'"));
+  assert.ok(app.includes("const PROGRESS_STORAGE = 'geopin3d.progress.v3'"));
   assert.ok(app.includes('function saveProgress()'));
   assert.ok(app.includes('function loadProgress()'));
   assert.ok(app.includes('beginStage(saved.stageIndex)'));
