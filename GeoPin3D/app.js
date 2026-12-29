@@ -28,9 +28,15 @@
     el.className = `game-status ${type}`.trim();
   }
 
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[character]));
+  }
+
   function showSceneMessage(message, detail = '') {
     const overlay = $('scene-loading');
-    overlay.innerHTML = `<b>${message}</b>${detail ? `<small>${detail}</small>` : ''}`;
+    overlay.innerHTML = `<b>${escapeHtml(message)}</b>${detail ? `<small>${escapeHtml(detail)}</small>` : ''}`;
     overlay.classList.remove('is-hidden');
   }
 
@@ -131,14 +137,17 @@
       tiles.errorEvent.addEventListener(error => {
         console.warn('GeoPin buildings tile error:', error);
         buildingsAvailable = false;
-        setStatus('سرویس ساختمان‌های سه‌بعدی موقتاً پاسخ نداد؛ بعداً دوباره تلاش کن.', 'warning');
+        const reason = String(error && (error.message || error) || '').replace(/\\s+/g, ' ').slice(0, 150);
+        showSceneMessage('دریافت مدل ساختمان‌ها متوقف شد.', reason || 'سرویس سه‌بعدی پاسخ نداد.');
+        setStatus('بارگذاری مدل سه‌بعدی با خطا روبه‌رو شد.', 'warning');
       });
     } catch (error) {
       console.warn('GeoPin buildings fallback:', error);
       buildings = null;
       buildingsAvailable = false;
-      showSceneMessage('مدل ساختمان‌ها فعلاً در دسترس نیست.', 'اتصال اینترنت را بررسی کن یا چند لحظه بعد دوباره تلاش کن.');
-      setStatus('کره و نقشه بارگذاری شدند، اما سرویس ساختمان‌های سه‌بعدی پاسخ نداد.', 'warning');
+      const reason = String(error && (error.message || error) || '').replace(/\\s+/g, ' ').slice(0, 150);
+      showSceneMessage('مدل ساختمان‌ها بارگذاری نشد.', reason || 'اتصال به سرویس سه‌بعدی برقرار نشد.');
+      setStatus('نقشه پایه آماده است؛ بارگذاری ساختمان‌های سه‌بعدی ناموفق بود.', 'warning');
     }
 
     return viewer;
