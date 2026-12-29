@@ -197,6 +197,9 @@ test('game menu options are Persian and contain a working two-player mode switch
     assert.ok(html.includes(text), 'missing Persian menu text: ' + text);
   }
   assert.ok(html.includes('id="menu-two-player"'));
+  assert.ok(html.includes('id="result-total-label"'));
+  assert.ok(html.includes('>منو</button>'));
+  assert.ok(html.includes('>خروج</button>'));
   assert.ok(app.includes("function toggleTwoPlayerMode()"));
   assert.ok(app.includes("$('menu-two-player').addEventListener('click', toggleTwoPlayerMode)"));
   assert.ok(app.includes("twoPlayerScores[twoPlayerTurn] += points"));
