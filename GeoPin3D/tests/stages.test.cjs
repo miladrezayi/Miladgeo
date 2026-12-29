@@ -61,4 +61,6 @@ test('verified landmark coordinates match the named place and country', () => {
   assert.equal(stages.find(item => item.id === 34).name, 'مرکز شهر');
   assert.equal(stages.find(item => item.id === 47).name, 'میدان پوئرتا دل سول');
   assert.equal(stages.find(item => item.id === 49).name, 'میدان التحریر');
+  assert.equal(stages.find(item => item.id === 57).country, 'نپال و چین');
+  assert.equal(stages.find(item => item.id === 57).city, 'قله اورست');
 });
