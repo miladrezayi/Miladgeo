@@ -115,7 +115,7 @@ public class MainActivity extends Activity {
             }
             return insets;
         });
-        ViewCompat.requestApplyWindowInsets(root);
+        ViewCompat.requestApplyInsets(root);
         webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
