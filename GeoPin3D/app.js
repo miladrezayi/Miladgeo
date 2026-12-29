@@ -32,6 +32,12 @@
   const STREET_VIEW_MODE_STORAGE = 'geopin3d.streetViewMode';
 
   let map = null;
+  let standardMapLayer = null;
+  let satelliteMapLayer = null;
+  let activeMapLayer = 'standard';
+  let roundTimerInterval = null;
+  let roundTimerStartedAt = 0;
+  let roundTimerElapsedMs = 0;
   let viewer = null;
   let buildings = null;
   let buildingsAvailable = false;
@@ -56,6 +62,89 @@
     const el = $('game-status');
     el.textContent = message;
     el.className = `game-status ${type}`.trim();
+  }
+
+  function timerDigits(value) {
+    return Number(value || 0).toLocaleString('fa-IR', { minimumIntegerDigits: 2, useGrouping: false });
+  }
+
+  function renderRoundTimer() {
+    const elapsed = roundTimerElapsedMs + (roundTimerStartedAt ? Date.now() - roundTimerStartedAt : 0);
+    const totalSeconds = Math.floor(Math.max(0, elapsed) / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    const label = $('round-timer');
+    if (label) label.textContent = timerDigits(minutes) + ':' + timerDigits(seconds);
+  }
+
+  function resetRoundTimer() {
+    if (roundTimerInterval !== null) window.clearInterval(roundTimerInterval);
+    roundTimerInterval = null;
+    roundTimerStartedAt = 0;
+    roundTimerElapsedMs = 0;
+    renderRoundTimer();
+  }
+
+  function startRoundTimer() {
+    if (stageAnswered || roundTimerStartedAt) return;
+    roundTimerStartedAt = Date.now();
+    renderRoundTimer();
+    roundTimerInterval = window.setInterval(renderRoundTimer, 250);
+  }
+
+  function stopRoundTimer() {
+    if (roundTimerStartedAt) {
+      roundTimerElapsedMs += Date.now() - roundTimerStartedAt;
+      roundTimerStartedAt = 0;
+    }
+    if (roundTimerInterval !== null) window.clearInterval(roundTimerInterval);
+    roundTimerInterval = null;
+    renderRoundTimer();
+  }
+
+  function updateCompassHeading(value) {
+    const heading = ((Number(value) || 0) % 360 + 360) % 360;
+    const needle = $('compass-needle');
+    const reading = $('compass-degree');
+    if (needle) needle.style.transform = 'rotate(' + heading + 'deg)';
+    if (reading) reading.textContent = Math.round(heading).toLocaleString('fa-IR', { minimumIntegerDigits: 3, useGrouping: false }) + '°';
+  }
+
+  function openGuessMap() {
+    if (stageAnswered) return;
+    const overlay = $('map-overlay');
+    overlay.classList.remove('is-hidden');
+    overlay.setAttribute('aria-hidden', 'false');
+    $('map-open').setAttribute('aria-expanded', 'true');
+    window.setTimeout(() => {
+      if (map) {
+        map.invalidateSize({ animate: false });
+        renderCountryLabels();
+      }
+    }, 90);
+  }
+
+  function closeGuessMap() {
+    const overlay = $('map-overlay');
+    if (!overlay) return;
+    overlay.classList.add('is-hidden');
+    overlay.setAttribute('aria-hidden', 'true');
+    const trigger = $('map-open');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
+  }
+
+  function setMapLayer(mode) {
+    if (!map || !standardMapLayer || !satelliteMapLayer) return;
+    const selected = mode === 'satellite' ? 'satellite' : 'standard';
+    if (activeMapLayer === selected) return;
+    const oldLayer = activeMapLayer === 'satellite' ? satelliteMapLayer : standardMapLayer;
+    const newLayer = selected === 'satellite' ? satelliteMapLayer : standardMapLayer;
+    if (map.hasLayer(oldLayer)) map.removeLayer(oldLayer);
+    newLayer.addTo(map);
+    activeMapLayer = selected;
+    $('map-layer-standard').setAttribute('aria-pressed', String(selected === 'standard'));
+    $('map-layer-satellite').setAttribute('aria-pressed', String(selected === 'satellite'));
+    renderCountryLabels();
   }
 
   function escapeHtml(value) {
@@ -240,11 +329,20 @@
       zoomSnap: 0.5
     }).setView([20, 0], 2);
 
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+    standardMapLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      subdomains: 'abc',
+      attribution: '&copy; OpenStreetMap contributors',
+      crossOrigin: true,
+      keepBuffer: 2
+    }).addTo(map);
+    satelliteMapLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
       maxZoom: 21,
       attribution: 'Imagery &copy; Esri, Vantor, Earthstar Geographics, and the GIS User Community',
-      crossOrigin: true
-    }).addTo(map);
+      crossOrigin: true,
+      keepBuffer: 2
+    });
+    activeMapLayer = 'standard';
 
     countryLabelLayer = L.layerGroup().addTo(map);
     map.on('moveend zoomend resize', renderCountryLabels);
@@ -365,6 +463,8 @@
 
   function beginStage(index) {
     currentStageIndex = index;
+    closeGuessMap();
+    resetRoundTimer();
     scoreBeforeStage = runScore;
     stageAnswered = false;
     selectedCountryCode = '';
@@ -372,6 +472,7 @@
     if (countryPicker) countryPicker.value = '';
     clearMapOverlays();
     const stage = currentStage();
+    updateCompassHeading(stage.heading);
     $('stage-number').textContent = fa(stage.id);
     $('stage-count').textContent = fa(stages.length);
     renderStageOverview(0);
@@ -441,9 +542,13 @@
             frame.dataset.location !== point ||
             currentStage().id !== stage.id) return;
         frame.classList.remove('is-loading');
+        frame.dataset.loadedPoint = point;
         hideSceneMessage();
+        startRoundTimer();
       };
       frame.src = src;
+    } else if (frame.dataset.loadedPoint === point) {
+      startRoundTimer();
     }
     frame.classList.toggle('is-hidden', !streetViewMode);
   }
@@ -678,6 +783,8 @@
     const points2 = Core.scoreFromDistance(distance2);
 
     twoPlayerRoundPoints = { 1: points1, 2: points2 };
+    stopRoundTimer();
+    closeGuessMap();
     twoPlayerScores[1] += points1;
     twoPlayerScores[2] += points2;
     runScore = twoPlayerScores[1] + twoPlayerScores[2];
@@ -715,6 +822,8 @@
     const distance = Core.distanceKm(selectedGuess, stage.target);
     const points = Core.scoreFromDistance(distance);
     stageAnswered = true;
+    stopRoundTimer();
+    closeGuessMap();
     runScore += points;
 
     const records = readStageRecords();
@@ -740,6 +849,8 @@
   }
 
   function finishGame() {
+    stopRoundTimer();
+    closeGuessMap();
     $('result-overlay').classList.add('is-hidden');
     $('finish-card').classList.remove('is-hidden');
     $('final-score').textContent = fa(runScore);
@@ -908,6 +1019,13 @@
   function initGameMenu() {
     $('menu-button').addEventListener('click', openGameMenu);
     $('exit-button').addEventListener('click', requestGameExit);
+    $('map-open').addEventListener('click', openGuessMap);
+    $('map-close').addEventListener('click', closeGuessMap);
+    $('map-overlay').addEventListener('click', event => {
+      if (event.target === $('map-overlay')) closeGuessMap();
+    });
+    $('map-layer-standard').addEventListener('click', () => setMapLayer('standard'));
+    $('map-layer-satellite').addEventListener('click', () => setMapLayer('satellite'));
     $('menu-resume').addEventListener('click', closeGameMenu);
     $('menu-close').addEventListener('click', closeGameMenu);
     $('menu-two-player').addEventListener('click', toggleTwoPlayerMode);

@@ -27,35 +27,33 @@
 
     <main id="game">
       <section id="game-screen" class="game-screen">
-        <div class="game-heading">
-          <div>
-            <h1>مرحله <strong id="stage-number">۱</strong> <small>از <span id="stage-count">۲۰۰</span></small></h1>
+        <div class="game-heading immersive-hud">
+          <div class="round-chip">
+            <span>ROUND</span>
+            <strong id="stage-number">۱</strong>
+            <small>از <b id="stage-count">۲۰۰</b></small>
           </div>
-          <div class="score-pill"><span>امتیاز این بازی</span><strong id="run-score">۰</strong></div><span id="two-player-turn-indicator" class="two-player-turn-indicator is-hidden"></span>
+          <div class="hud-tools">
+            <div class="compass-chip" aria-label="زاویه اولیه نمای خیابان">
+              <div class="compass-dial"><span>N</span><i id="compass-needle"></i></div>
+              <div class="compass-reading"><small>زاویه شروع</small><strong id="compass-degree">۰۰۰°</strong></div>
+            </div>
+            <div class="timer-chip">
+              <small>زمان</small>
+              <strong id="round-timer" aria-live="off">۰۰:۰۰</strong>
+            </div>
+          </div>
+          <span id="two-player-turn-indicator" class="two-player-turn-indicator is-hidden"></span>
+          <div class="score-pill is-hidden" aria-hidden="true"><span>امتیاز این بازی</span><strong id="run-score">۰</strong></div>
         </div>
         <div class="progress-track"><div id="progress-bar"></div></div>
 
         <div class="play-grid">
           <section class="visual-card">
-            <div class="card-heading">
-              <div><span class="step-index">۰۱</span></div>
-            </div>
             <div class="scene-frame">
-              <iframe id="streetview-frame" class="streetview-frame is-hidden" title="نمای خیابانی ۳۶۰ درجه گوگل" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-              <div id="scene-loading" class="scene-overlay"><div class="loader"></div><b>در حال بارگذاری دنیای سه‌بعدی…</b><small>برای دریافت مدل شهر به اینترنت نیاز است.</small></div>
+              <iframe id="streetview-frame" class="streetview-frame is-hidden" title="نمای خیابانی ۳۶۰ درجه گوگل" loading="eager" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              <div id="scene-loading" class="scene-overlay"><div class="loader"></div><b>در حال پیدا کردن نمای خیابانی…</b><small>مکان ناشناس در حال بارگذاری است.</small></div>
             </div>
-          </section>
-
-          <section class="map-card">
-            <div class="card-heading">
-              <div><span class="step-index">۰۲</span><div><h2>حدس روی نقشه</h2></div></div>
-              <span class="map-tag">WORLD MAP</span>
-            </div>
-            <select id="country-picker" hidden aria-hidden="true"></select>
-            <div id="guess-map" class="guess-map" aria-label="نقشه ماهواره‌ای جهان با نام کشورها برای ثبت حدس"></div>
-            <button id="confirm-guess" class="map-confirm-button is-hidden" type="button" aria-label="تأیید حدس"><span aria-hidden="true">✓</span><small>تأیید حدس</small></button>
-            <div class="map-instruction"><span class="pin-icon">●</span><span id="map-instruction">روی نقشه لمس کن تا نشانگر حدست ثبت شود.</span></div>
-            
           </section>
         </div>
 
@@ -72,6 +70,27 @@
       </section>
     </main>
 
+    <div id="map-overlay" class="map-overlay is-hidden" aria-hidden="true">
+      <section class="map-overlay-panel" role="dialog" aria-modal="true" aria-labelledby="map-overlay-title">
+        <header class="map-overlay-header">
+          <button id="map-close" class="map-close-button" type="button" aria-label="بستن نقشه">×</button>
+          <div class="map-overlay-title">
+            <b id="map-overlay-title">انتخاب موقعیت روی نقشه</b>
+            <small>برای ثبت حدس، نقطه دلخواه را لمس کن</small>
+          </div>
+          <div class="map-layer-switch" role="group" aria-label="نوع نقشه">
+            <button id="map-layer-standard" type="button" aria-pressed="true">نقشه</button>
+            <button id="map-layer-satellite" type="button" aria-pressed="false">ماهواره</button>
+          </div>
+        </header>
+        <section id="map-card" class="map-card">
+          <select id="country-picker" hidden aria-hidden="true"></select>
+          <div id="guess-map" class="guess-map" aria-label="نقشه جهان برای انتخاب مختصات حدس"></div>
+          <div class="map-instruction"><span class="pin-icon">●</span><span id="map-instruction">روی نقشه لمس کن تا نشانگر حدست ثبت شود.</span></div>
+          <button id="confirm-guess" class="map-confirm-button is-hidden" type="button" aria-label="تأیید حدس"><span aria-hidden="true">✓</span><small>تأیید حدس</small></button>
+        </section>
+      </section>
+    </div>
 
   <div id="result-overlay" class="result-overlay is-hidden" role="presentation">
     <section id="result-card" class="result-card" aria-live="polite">
@@ -110,8 +129,9 @@
     </section>
   </div>
   <nav class="bottom-actions" aria-label="ناوبری بازی">
-    <button id="menu-button" class="bottom-action-btn menu-action" type="button">منو</button>
-    <button id="exit-button" class="bottom-action-btn exit-action" type="button">خروج</button>
+    <button id="menu-button" class="bottom-action-btn menu-action" type="button" aria-label="باز کردن منو">☰</button>
+    <button id="map-open" class="bottom-action-btn map-open-action" type="button" aria-label="باز کردن نقشه برای حدس"><span aria-hidden="true">⌖</span> نقشه</button>
+    <button id="exit-button" class="bottom-action-btn exit-action" type="button" aria-label="خروج از بازی">↩</button>
   </nav>
 
     <footer class="app-footer"><span>GeoPin 3D</span><span>بازی مستقل جغرافیایی</span><span>نیازمند اینترنت · بدون ثبت‌نام و کلید API</span></footer>

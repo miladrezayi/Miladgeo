@@ -251,3 +251,36 @@ test('two-player round totals remain separate and reset only when the next stage
   assert.ok(app.includes("twoPlayerScores[1] + twoPlayerScores[2]"));
   assert.ok(app.includes('twoPlayerAnswerLines'));
 });
+
+
+test('immersive play keeps Street View full-screen and reveals the map only on demand', () => {
+  assert.ok(html.includes('id="map-open"'));
+  assert.ok(html.includes('id="map-overlay"'));
+  assert.ok(html.includes('id="map-close"'));
+  assert.ok(html.includes('id="guess-map"'));
+  assert.ok(app.includes("function openGuessMap()"));
+  assert.ok(app.includes("function closeGuessMap()"));
+  assert.ok(app.includes("$('map-open').addEventListener('click', openGuessMap)"));
+  assert.ok(app.includes("overlay.classList.remove('is-hidden')"));
+});
+test('round timer starts after Street View is loaded and stops when the guess is confirmed', () => {
+  assert.ok(html.includes('id="round-timer"'));
+  assert.ok(app.includes('function startRoundTimer()'));
+  assert.ok(app.includes('function stopRoundTimer()'));
+  assert.ok(app.includes('startRoundTimer();'));
+  assert.ok(app.includes('stopRoundTimer();'));
+  assert.ok(app.includes('frame.dataset.loadedPoint = point'));
+});
+test('the compass displays each stage initial panorama heading', () => {
+  assert.ok(html.includes('id="compass-needle"'));
+  assert.ok(html.includes('id="compass-degree"'));
+  assert.ok(app.includes('function updateCompassHeading(value)'));
+  assert.ok(app.includes('updateCompassHeading(stage.heading)'));
+});
+test('guess map has a labeled road map by default and a satellite alternative', () => {
+  assert.ok(html.includes('id="map-layer-standard"'));
+  assert.ok(html.includes('id="map-layer-satellite"'));
+  assert.ok(app.includes('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'));
+  assert.ok(app.includes('function setMapLayer(mode)'));
+  assert.ok(app.includes('Imagery &copy; Esri, Vantor'));
+});

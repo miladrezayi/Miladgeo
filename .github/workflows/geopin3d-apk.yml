@@ -1,4 +1,4 @@
-name: Build GeoPin 3D Android APK (Street View + Resume)
+name: Build GeoPin 3D Android APK (Immersive Street View + Guess Map)
 
 on:
   push:
