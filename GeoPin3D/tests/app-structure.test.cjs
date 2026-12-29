@@ -190,3 +190,26 @@ test('launcher artwork is padded to remain completely visible under round Androi
   assert.ok(wf.includes('(512, 512)'));
   assert.ok(wf.includes('ic_geopin.jpg'));
 });
+
+
+test('game menu options are Persian and contain a working two-player mode switch', () => {
+  for (const text of ['منوی بازی', 'ادامه بازی', 'فعال‌کردن بازی دونفره', 'نمای کلی مراحل', 'شروع دوباره', 'خروج از بازی']) {
+    assert.ok(html.includes(text), 'missing Persian menu text: ' + text);
+  }
+  assert.ok(html.includes('id="menu-two-player"'));
+  assert.ok(app.includes("function toggleTwoPlayerMode()"));
+  assert.ok(app.includes("$('menu-two-player').addEventListener('click', toggleTwoPlayerMode)"));
+  assert.ok(app.includes("twoPlayerScores[twoPlayerTurn] += points"));
+  assert.ok(app.includes("if (twoPlayerMode && twoPlayerTurn === 1)"));
+  assert.ok(app.includes('نوبت بازیکن دوم'));
+  assert.ok(css.includes('.two-player-turn-indicator'));
+});
+test('two-player match keeps separate player totals and resets each player turn before next round', () => {
+  assert.ok(app.includes('twoPlayerScores = { 1: 0, 2: 0 }'));
+  assert.ok(app.includes('twoPlayerRoundPoints = { 1: null, 2: null }'));
+  assert.ok(app.includes('twoPlayerTurn = 2'));
+  assert.ok(app.includes('twoPlayerTurn = 1'));
+  assert.ok(app.includes('بازیکن ۱:'));
+  assert.ok(app.includes('بازیکن ۲:'));
+  assert.ok(app.includes('twoPlayerRoundGuesses'));
+});
