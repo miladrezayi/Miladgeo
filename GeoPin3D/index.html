@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#07131f">
+  <meta name="theme-color" content="#190d25">
   <meta name="description" content="GeoPin 3D؛ بازی کشف مکان‌های جهان با نمای سه‌بعدی و امتیازدهی بر اساس فاصله جغرافیایی.">
   <title>GeoPin 3D | حدس بزن کجاست؟</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -55,13 +55,15 @@
             </div>
             <select id="country-picker" hidden aria-hidden="true"></select>
             <div id="guess-map" class="guess-map" aria-label="نقشه ماهواره‌ای جهان با نام کشورها برای ثبت حدس"></div>
+            <button id="confirm-guess" class="map-confirm-button is-hidden" type="button" aria-label="تأیید حدس">✓</button>
             <div class="map-instruction"><span class="pin-icon">●</span><span id="map-instruction">روی نقشه لمس کن تا نشانگر حدست ثبت شود.</span></div>
-            <button id="submit-guess" class="primary-button submit-button" type="button" disabled><span>ثبت حدس من</span><b>←</b></button>
+            
           </section>
         </div>
 
         <section id="result-card" class="result-card is-hidden" aria-live="polite">
           <div class="result-top"><div><span class="section-kicker">نتیجه مرحله</span><h2 id="result-title">آفرین!</h2></div><div class="earned-points"><strong id="earned-points">۰</strong><span>امتیاز</span></div></div>
+          <div class="result-total"><span>امتیاز کل بازی</span><strong id="total-earned-score">۰</strong></div>
           <div class="result-metrics">
             <div><span>فاصله تا نقطه واقعی</span><strong id="distance-value">—</strong></div>
             <div><span>کشور</span><strong id="country-value">—</strong></div>
