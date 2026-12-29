@@ -111,3 +111,29 @@ test('compact single-screen layout has map confirmation and glass score modal', 
   assert.match(css, /#c13cff/);
   assert.match(css, /#game\{flex:1;min-height:0;overflow:hidden\}/);
 });
+
+test('play header is simplified and no difficulty or panorama labels remain', () => {
+  assert.ok(!html.includes('نمای سه‌بعدی ناشناس'));
+  assert.ok(!html.includes('سه‌بعدی زنده'));
+  assert.ok(!html.includes('id="difficulty-label"'));
+  assert.doesNotMatch(app, /difficulty-label/);
+  assert.match(css, /\.score-pill\{[^}]*transform:translateY\(7px\)/);
+});
+
+test('bottom menu and exit buttons are inside the viewport shell', () => {
+  const shellStart = html.indexOf('<div class="app-shell">');
+  const shellEnd = html.indexOf('</div>\\n\\n  <script src="leaflet/leaflet.js">', shellStart);
+  const navPos = html.indexOf('<nav class="bottom-actions"');
+  assert.ok(shellStart >= 0 && shellEnd > shellStart && navPos > shellStart && navPos < shellEnd);
+  assert.match(css, /\.bottom-actions\{[\\s\\S]*?position:relative!important/);
+  assert.match(native, /WindowCompat\.setDecorFitsSystemWindows\(getWindow\(\), true\)/);
+});
+
+test('map taps and country labels both reveal the map confirmation check', () => {
+  assert.match(app, /map\.on\('click', event => setGuessFromLatLng\(event && event\.latlng\)\)/);
+  assert.match(app, /function setGuessFromLatLng\(latlng\)/);
+  assert.match(app, /marker\.on\('click', event => \{/);
+  assert.match(app, /setGuessFromLatLng\(point\)/);
+  assert.match(app, /\$\('confirm-guess'\)\.classList\.remove\('is-hidden'\)/);
+  assert.match(css, /\.map-confirm-button\{[\\s\\S]*?z-index:10000!important/);
+});
